@@ -3,7 +3,7 @@ import type { APIRoute } from "astro";
 export const prerender = true;
 
 export const GET: APIRoute = ({ site }) => {
-  const base = (site?.toString() ?? "https://memorialo.app").replace(/\/$/, "");
+  const base = (site?.toString() ?? "https://memorialo.com").replace(/\/$/, "");
   const body = `User-agent: *
 Allow: /
 

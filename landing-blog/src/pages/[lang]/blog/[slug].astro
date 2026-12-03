@@ -25,7 +25,7 @@ const lang = post.data.lang as SupportedLocale;
 const copy = getUiCopy(lang);
 const { Content, headings } = await render(post);
 
-const siteBase = (Astro.site?.toString() ?? "https://memorialo.app").replace(/\/$/, "");
+const siteBase = (Astro.site?.toString() ?? "https://memorialo.com").replace(/\/$/, "");
 const canonicalUrl = `${siteBase}/${lang}/blog/${post.data.slug}/`;
 
 const siblings = allPosts.filter((p) => p.data.translationKey === post.data.translationKey);

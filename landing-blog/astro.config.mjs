@@ -4,7 +4,7 @@ import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: process.env.PUBLIC_SITE_URL ?? "https://memorialo.app",
+  site: process.env.PUBLIC_SITE_URL ?? "https://memorialo.com",
   output: "server",
   adapter: node({
     mode: "standalone",

@@ -1,0 +1,15 @@
+services:
+  landing-blog:
+    build:
+      context: .
+      dockerfile: landing-blog/Dockerfile
+      args:
+        PUBLIC_SITE_URL: https://memorialo.com
+    container_name: memorialo-web
+    restart: unless-stopped
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "4321"
+      PUBLIC_SITE_URL: https://memorialo.com
+    ports:
+      - "127.0.0.1:4321:4321"

@@ -22,7 +22,7 @@ export async function GET(context: APIContext) {
   return rss({
     title: copy.seo.blogTitle,
     description: copy.seo.blogDescription,
-    site: context.site ?? "https://memorialo.app",
+    site: context.site ?? "https://memorialo.com",
     items: posts.map((post) => ({
       title: post.data.title,
       pubDate: post.data.pubDate,

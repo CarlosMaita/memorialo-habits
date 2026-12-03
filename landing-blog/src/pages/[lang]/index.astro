@@ -16,7 +16,7 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as SupportedLocale;
 const copy = getUiCopy(lang);
-const siteBase = (Astro.site?.toString() ?? "https://memorialo.app").replace(/\/$/, "");
+const siteBase = (Astro.site?.toString() ?? "https://memorialo.com").replace(/\/$/, "");
 const canonicalUrl = `${siteBase}/${lang}/`;
 
 const alternateUrls: Record<SupportedLocale, string> = {
