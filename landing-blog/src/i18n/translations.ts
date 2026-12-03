@@ -87,6 +87,13 @@ export interface UiCopy {
     proSubtitle: string;
     proFeatures: string[];
     proCta: string;
+    biennialTitle: string;
+    biennialBadge: string;
+    biennialSubtitle: string;
+    perTwoYears: string;
+    billedBiennialNote: string;
+    biennialFeatures: string[];
+    biennialCta: string;
   };
   blogPreview: {
     heading: string;
@@ -259,6 +266,19 @@ export const TRANSLATIONS: Record<SupportedLocale, UiCopy> = {
         "Priority multi-device email cloud sync",
       ],
       proCta: "Upgrade to Memorialo Pro",
+      biennialTitle: "Pro · 2 Years",
+      biennialBadge: "Save 50%",
+      biennialSubtitle: "Long-term commitment pass with 24 months locked at half the monthly price.",
+      perTwoYears: "/2 yrs",
+      billedBiennialNote: "$1.50/mo · Save 50% compared to 24 monthly payments ($71.76)",
+      biennialFeatures: [
+        "Everything included in Memorialo Pro",
+        "24 months of zero ads & unlimited habits",
+        "Price locked for 2 full years with one payment",
+        "Priority access to upcoming Pro features",
+        "Full historical backup & JSON/CSV export",
+      ],
+      biennialCta: "Lock In 2 Years (-50%)",
     },
     blogPreview: {
       heading: "From the Memorialo Journal",
@@ -451,6 +471,19 @@ export const TRANSLATIONS: Record<SupportedLocale, UiCopy> = {
         "Sincronización prioritaria multidispositivo",
       ],
       proCta: "Pasar a Memorialo Pro",
+      biennialTitle: "Pro · 2 Años",
+      biennialBadge: "Ahorra 50%",
+      biennialSubtitle: "Pase de compromiso a largo plazo con 24 meses a mitad de precio mensual.",
+      perTwoYears: "/2 años",
+      billedBiennialNote: "$1.50/mes · Ahorra 50% frente a 24 pagos mensuales ($71.76)",
+      biennialFeatures: [
+        "Todo lo incluido en Memorialo Pro",
+        "24 meses sin publicidad y con hábitos ilimitados",
+        "Precio congelado durante 2 años en un solo pago",
+        "Acceso prioritario a futuras funciones Pro",
+        "Respaldo histórico completo y exportación JSON/CSV",
+      ],
+      biennialCta: "Bloquear 2 Años (-50%)",
     },
     blogPreview: {
       heading: "Artículos del Blog de Memorialo",
@@ -643,6 +676,19 @@ export const TRANSLATIONS: Record<SupportedLocale, UiCopy> = {
         "Sincronização prioritária em múltiplos aparelhos",
       ],
       proCta: "Assinar Memorialo Pro",
+      biennialTitle: "Pro · 2 Anos",
+      biennialBadge: "Economize 50%",
+      biennialSubtitle: "Passe de longo prazo com 24 meses garantidos pela metade do preço mensal.",
+      perTwoYears: "/2 anos",
+      billedBiennialNote: "$1.50/mês · Economize 50% frente a 24 meses no plano mensal ($71.76)",
+      biennialFeatures: [
+        "Tudo o que está incluído no Memorialo Pro",
+        "24 meses sem anúncios e com hábitos ilimitados",
+        "Preço travado por 2 anos inteiros em pagamento único",
+        "Acesso prioritário a futuros recursos Pro",
+        "Backup histórico completo e exportação JSON/CSV",
+      ],
+      biennialCta: "Garantir 2 Anos (-50%)",
     },
     blogPreview: {
       heading: "Artigos do Blog Memorialo",

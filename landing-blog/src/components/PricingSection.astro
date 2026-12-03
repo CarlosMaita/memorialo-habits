@@ -77,6 +77,27 @@ const playStoreUrl =
           {copy.pricing.proCta}
         </a>
       </article>
+
+      <article class="pricing-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <h3 style="margin:0;">{copy.pricing.biennialTitle}</h3>
+          <span class="save-tag">{copy.pricing.biennialBadge}</span>
+        </div>
+        <p style="font-size:0.93rem; margin-top:0.5rem;">{copy.pricing.biennialSubtitle}</p>
+        <div class="price-figure">
+          <span>${PRICING.biennialUsd.toFixed(2)}</span>
+          <span class="price-period">{copy.pricing.perTwoYears}</span>
+        </div>
+        <div style="font-size:0.82rem; color:var(--accent-forest); font-weight:600; min-height: 1.4rem;">
+          {copy.pricing.billedBiennialNote}
+        </div>
+        <ul class="feature-list">
+          {copy.pricing.biennialFeatures.map((feat) => <li>{feat}</li>)}
+        </ul>
+        <a href={playStoreUrl} class="btn btn-secondary" rel="noopener">
+          {copy.pricing.biennialCta}
+        </a>
+      </article>
     </div>
   </div>
 </section>

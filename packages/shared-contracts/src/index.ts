@@ -209,10 +209,14 @@ export const PRICING = {
   productId: "memorialo_pro",
   monthlyBasePlanId: "pro-monthly",
   yearlyBasePlanId: "pro-yearly-30off",
+  biennialBasePlanId: "pro-2years-50off",
   monthlyUsd: 2.99,
   yearlyUsd: 24.99,
+  biennialUsd: 35.99,
   yearlyPromoDiscountPercent: 30,
+  biennialPromoDiscountPercent: 50,
   yearlyEquivalentMonthlyUsd: 2.08,
+  biennialEquivalentMonthlyUsd: 1.5,
   proMonthlyFreezesIncluded: 4,
   weekUnlockDurationMinutes: 15,
 } as const;
@@ -226,7 +230,11 @@ export type RewardedActionType = z.infer<typeof RewardedActionTypeSchema>;
 
 export const VerifySubscriptionRequestSchema = z.object({
   productId: z.literal(PRICING.productId).default(PRICING.productId),
-  basePlanId: z.enum([PRICING.monthlyBasePlanId, PRICING.yearlyBasePlanId]),
+  basePlanId: z.enum([
+    PRICING.monthlyBasePlanId,
+    PRICING.yearlyBasePlanId,
+    PRICING.biennialBasePlanId,
+  ]),
   purchaseToken: z.string().trim().min(8).max(512),
 });
 
