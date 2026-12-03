@@ -1,0 +1,195 @@
+---
+import type { SupportedLocale } from "@memorialo/shared-contracts";
+import { getCollection, render } from "astro:content";
+import { getUiCopy } from "../../../i18n/translations";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection("blog");
+  return allPosts.map((post) => ({
+    params: {
+      lang: post.data.lang,
+      slug: post.data.slug,
+    },
+    props: {
+      post,
+      allPosts,
+    },
+  }));
+}
+
+const { post, allPosts } = Astro.props;
+const lang = post.data.lang as SupportedLocale;
+const copy = getUiCopy(lang);
+const { Content, headings } = await render(post);
+
+const siteBase = (Astro.site?.toString() ?? "https://memorialo.app").replace(/\/$/, "");
+const canonicalUrl = `${siteBase}/${lang}/blog/${post.data.slug}/`;
+
+const siblings = allPosts.filter((p) => p.data.translationKey === post.data.translationKey);
+const findUrlForLocale = (targetLang: SupportedLocale): string => {
+  const match = siblings.find((s) => s.data.lang === targetLang);
+  return match ? `${siteBase}/${targetLang}/blog/${match.data.slug}/` : `${siteBase}/${targetLang}/blog/`;
+};
+
+const alternateUrls: Record<SupportedLocale, string> = {
+  en: findUrlForLocale("en"),
+  es: findUrlForLocale("es"),
+  pt: findUrlForLocale("pt"),
+};
+
+const playStoreUrl =
+  import.meta.env.PUBLIC_PLAY_STORE_URL ??
+  "https://play.google.com/store/apps/details?id=com.memorialo.app";
+
+const jsonLd: Array<Record<string, unknown>> = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: post.data.pubDate.toISOString(),
+    dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+    inLanguage: lang,
+    keywords: post.data.tags.join(", "),
+    author: {
+      "@type": "Organization",
+      name: post.data.author,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Memorialo",
+      url: siteBase,
+    },
+    mainEntityOfPage: canonicalUrl,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: copy.blogPage.breadcrumbHome, item: `${siteBase}/${lang}/` },
+      { "@type": "ListItem", position: 2, name: copy.blogPage.breadcrumbBlog, item: `${siteBase}/${lang}/blog/` },
+      { "@type": "ListItem", position: 3, name: post.data.title, item: canonicalUrl },
+    ],
+  },
+];
+
+if (post.data.faqs && post.data.faqs.length > 0) {
+  jsonLd.push({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: post.data.faqs.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: f.answer,
+      },
+    })),
+  });
+}
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${post.data.title} — Memorialo`}
+  description={post.data.description}
+  canonicalUrl={canonicalUrl}
+  alternateUrls={alternateUrls}
+  jsonLd={jsonLd}
+>
+  <section class="section" style="padding-top:2.5rem;">
+    <div class="container">
+      <nav aria-label="Breadcrumb" style="font-size:0.875rem; color:var(--ink-muted); margin-bottom:1.25rem;">
+        <a href={`/${lang}/`}>{copy.blogPage.breadcrumbHome}</a> /{" "}
+        <a href={`/${lang}/blog/`}>{copy.blogPage.breadcrumbBlog}</a> /{" "}
+        <span>{post.data.title}</span>
+      </nav>
+
+      <header style="max-width:780px; margin-bottom:2rem;">
+        <div style="font-family:var(--font-mono); font-size:0.8rem; color:var(--accent-forest); font-weight:600; margin-bottom:0.6rem;">
+          {copy.blogPage.categories[post.data.category]} · {post.data.readingTimeMinutes}{" "}
+          {copy.blogPreview.minRead} · {post.data.pubDate.toISOString().slice(0, 10)}
+        </div>
+        <h1 style="font-size: clamp(1.9rem, 3.8vw, 2.75rem);">{post.data.title}</h1>
+        <p style="font-size:1.1rem; color:var(--ink-secondary);">{post.data.description}</p>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.65rem; font-size:0.85rem; color:var(--ink-muted);">
+          <span>{copy.blogPage.availableIn}</span>
+          <a
+            href={new URL(alternateUrls.en).pathname}
+            style={`font-weight:${lang === "en" ? "700" : "500"}; color:${lang === "en" ? "var(--accent-forest)" : "inherit"};`}
+            onclick="document.cookie='memorialo_locale=en; Path=/; Max-Age=31536000; SameSite=Lax';"
+          >
+            English
+          </a>
+          <span>·</span>
+          <a
+            href={new URL(alternateUrls.es).pathname}
+            style={`font-weight:${lang === "es" ? "700" : "500"}; color:${lang === "es" ? "var(--accent-forest)" : "inherit"};`}
+            onclick="document.cookie='memorialo_locale=es; Path=/; Max-Age=31536000; SameSite=Lax';"
+          >
+            Español
+          </a>
+          <span>·</span>
+          <a
+            href={new URL(alternateUrls.pt).pathname}
+            style={`font-weight:${lang === "pt" ? "700" : "500"}; color:${lang === "pt" ? "var(--accent-forest)" : "inherit"};`}
+            onclick="document.cookie='memorialo_locale=pt; Path=/; Max-Age=31536000; SameSite=Lax';"
+          >
+            Português
+          </a>
+        </div>
+      </header>
+
+      <div class="blog-article-layout">
+        <aside class="toc-box">
+          <strong style="font-family:var(--font-display); font-size:0.9rem;">{copy.blogPage.tocTitle}</strong>
+          <ul>
+            {
+              tocHeadings.map((h) => (
+                <li style={`padding-left:${h.depth === 3 ? "0.75rem" : "0"};`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </aside>
+
+        <article class="prose">
+          <Content />
+
+          <div
+            style="margin-top:2.25rem; padding:1.5rem; background:var(--accent-tint); border:1px solid var(--accent-emerald); border-radius:var(--radius-md);"
+          >
+            <h3 style="margin-top:0; font-size:1.2rem;">{copy.blogPage.articleCtaTitle}</h3>
+            <p style="font-size:0.94rem; margin-bottom:1rem;">{copy.blogPage.articleCtaBody}</p>
+            <a href={playStoreUrl} class="btn btn-primary btn-sm" rel="noopener">
+              {copy.blogPage.articleCtaButton}
+            </a>
+          </div>
+
+          {
+            post.data.faqs && post.data.faqs.length > 0 && (
+              <div style="margin-top:2rem;">
+                <h2>{copy.faq.heading}</h2>
+                <div class="faq-list" style="margin-top:1rem;">
+                  {post.data.faqs.map((item) => (
+                    <details class="faq-item">
+                      <summary>{item.question}</summary>
+                      <p style="margin:0.75rem 0 0; font-size:0.94rem;">{item.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

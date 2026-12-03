@@ -1,0 +1,58 @@
+---
+import { LOCALE_COOKIE_NAME, type SupportedLocale } from "@memorialo/shared-contracts";
+
+interface Props {
+  currentLang: SupportedLocale;
+  alternateUrls: Record<SupportedLocale, string>;
+  label: string;
+}
+
+const { currentLang, alternateUrls, label } = Astro.props;
+const languages: Array<{ code: SupportedLocale; name: string }> = [
+  { code: "en", name: "English" },
+  { code: "es", name: "Español" },
+  { code: "pt", name: "Português" },
+];
+---
+
+<div class="lang-switcher">
+  <label for="memorialo-lang-select" class="sr-only" style="position:absolute;left:-9999px;">
+    {label}
+  </label>
+  <select
+    id="memorialo-lang-select"
+    class="lang-select"
+    aria-label={label}
+    data-cookie-name={LOCALE_COOKIE_NAME}
+  >
+    {
+      languages.map((item) => (
+        <option
+          value={item.code}
+          data-href={new URL(alternateUrls[item.code]).pathname}
+          selected={item.code === currentLang}
+        >
+          {item.name}
+        </option>
+      ))
+    }
+  </select>
+</div>
+
+<script is:inline>
+  document.addEventListener("DOMContentLoaded", () => {
+    const select = document.getElementById("memorialo-lang-select");
+    if (!select) return;
+    select.addEventListener("change", (event) => {
+      const target = event.target;
+      const option = target.options[target.selectedIndex];
+      const locale = option.value;
+      const href = option.getAttribute("data-href");
+      const cookieName = target.getAttribute("data-cookie-name") || "memorialo_locale";
+      document.cookie = `${cookieName}=${encodeURIComponent(locale)}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      if (href) {
+        window.location.assign(href);
+      }
+    });
+  });
+</script>

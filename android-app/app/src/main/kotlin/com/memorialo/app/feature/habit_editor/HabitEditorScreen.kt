@@ -1,0 +1,227 @@
+package com.memorialo.app.feature.habit_editor
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.memorialo.app.AppContainer
+import com.memorialo.app.R
+import com.memorialo.app.domain.FrequencyType
+import com.memorialo.app.domain.IntensityType
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HabitEditorScreen(
+    container: AppContainer,
+    onSaved: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var desire by remember { mutableStateOf("") }
+    var title by remember { mutableStateOf("") }
+    var intensityType by remember { mutableStateOf(IntensityType.TIME) }
+    var targetValueText by remember { mutableStateOf("120") } // 120 minutes = 2 hours default
+    var quantityUnit by remember { mutableStateOf("pages") }
+    var frequencyType by remember { mutableStateOf(FrequencyType.DAILY) }
+    var weekdayMask by remember { mutableIntStateOf(127) }
+    var timesPerWeek by remember { mutableIntStateOf(5) }
+    var saving by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.editor_title_new), fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    TextButton(onClick = onBack) { Text("←") }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(stringResource(R.string.pillar_desire_label), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            OutlinedTextField(
+                value = desire,
+                onValueChange = { desire = it },
+                placeholder = { Text(stringResource(R.string.pillar_desire_hint)) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+
+            Text(stringResource(R.string.pillar_habit_label), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it },
+                placeholder = { Text(stringResource(R.string.pillar_habit_hint)) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+
+            Text(stringResource(R.string.pillar_intensity_label), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = intensityType == IntensityType.TIME,
+                    onClick = {
+                        intensityType = IntensityType.TIME
+                        targetValueText = "120"
+                    },
+                    label = { Text(stringResource(R.string.intensity_time)) },
+                )
+                FilterChip(
+                    selected = intensityType == IntensityType.QUANTITY,
+                    onClick = {
+                        intensityType = IntensityType.QUANTITY
+                        targetValueText = "20"
+                    },
+                    label = { Text(stringResource(R.string.intensity_quantity)) },
+                )
+            }
+
+            OutlinedTextField(
+                value = targetValueText,
+                onValueChange = { targetValueText = it.filter { ch -> ch.isDigit() } },
+                label = {
+                    Text(
+                        stringResource(
+                            if (intensityType == IntensityType.TIME) {
+                                R.string.target_minutes_label
+                            } else {
+                                R.string.target_quantity_label
+                            },
+                        ),
+                    )
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+
+            if (intensityType == IntensityType.QUANTITY) {
+                OutlinedTextField(
+                    value = quantityUnit,
+                    onValueChange = { quantityUnit = it },
+                    label = { Text(stringResource(R.string.unit_label)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                )
+            }
+
+            Text(stringResource(R.string.pillar_frequency_label), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(
+                    selected = frequencyType == FrequencyType.DAILY,
+                    onClick = { frequencyType = FrequencyType.DAILY },
+                    label = { Text(stringResource(R.string.freq_daily)) },
+                )
+                FilterChip(
+                    selected = frequencyType == FrequencyType.SPECIFIC_DAYS,
+                    onClick = { frequencyType = FrequencyType.SPECIFIC_DAYS },
+                    label = { Text(stringResource(R.string.freq_specific_days)) },
+                )
+                FilterChip(
+                    selected = frequencyType == FrequencyType.TIMES_PER_WEEK,
+                    onClick = { frequencyType = FrequencyType.TIMES_PER_WEEK },
+                    label = { Text(stringResource(R.string.freq_times_per_week)) },
+                )
+            }
+
+            if (frequencyType == FrequencyType.SPECIFIC_DAYS) {
+                val days = listOf("L", "M", "X", "J", "V", "S", "D")
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    days.forEachIndexed { idx, label ->
+                        val bit = 1 shl idx
+                        val active = (weekdayMask and bit) != 0
+                        FilterChip(
+                            selected = active,
+                            onClick = {
+                                val toggled = weekdayMask xor bit
+                                if (toggled != 0) weekdayMask = toggled
+                            },
+                            label = { Text(label) },
+                        )
+                    }
+                }
+            } else if (frequencyType == FrequencyType.TIMES_PER_WEEK) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    (1..6).forEach { count ->
+                        FilterChip(
+                            selected = timesPerWeek == count,
+                            onClick = { timesPerWeek = count },
+                            label = { Text("${count}x") },
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = {
+                    val rawTarget = targetValueText.toIntOrNull()?.coerceAtLeast(1) ?: return@Button
+                    val targetStored = if (intensityType == IntensityType.TIME) rawTarget * 60 else rawTarget
+                    val unitStored = if (intensityType == IntensityType.TIME) "min" else quantityUnit.ifBlank { "units" }
+                    val freqValue = when (frequencyType) {
+                        FrequencyType.DAILY -> 127
+                        FrequencyType.SPECIFIC_DAYS -> weekdayMask.coerceIn(1, 127)
+                        FrequencyType.TIMES_PER_WEEK -> timesPerWeek.coerceIn(1, 6)
+                    }
+
+                    saving = true
+                    scope.launch {
+                        val activeCount = container.repository.getActiveHabitCount()
+                        container.repository.createHabit(
+                            desire = desire,
+                            title = title,
+                            intensityType = intensityType,
+                            targetIntensity = targetStored,
+                            intensityUnit = unitStored,
+                            frequencyType = frequencyType,
+                            frequencyValue = freqValue,
+                            consumeExtraCreditIfNeeded = activeCount >= 2,
+                        )
+                        saving = false
+                        onSaved()
+                    }
+                },
+                enabled = !saving && desire.isNotBlank() && title.isNotBlank(),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.save_habit))
+            }
+        }
+    }
+}

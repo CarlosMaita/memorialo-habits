@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env
+*.log
+coverage/
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+.DS_Store

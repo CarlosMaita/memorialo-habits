@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Memorialo</string>
+
+    <!-- Navegación e Inicio -->
+    <string name="home_title">Hábitos de Hoy</string>
+    <string name="home_subtitle_offline">Guardado localmente sin internet</string>
+    <string name="home_subtitle_synced">Sincronizado con tu cuenta</string>
+    <string name="home_empty_title">Crea tu primer hábito</string>
+    <string name="home_empty_body">Conecta tu Deseo más importante con tus primeros 21 días de acción medible.</string>
+    <string name="action_new_habit">Nuevo Hábito</string>
+    <string name="action_settings">Ajustes</string>
+    <string name="action_pro">Pro</string>
+    <string name="action_stats">Estadísticas</string>
+    <string name="action_start_timer">Cronómetro</string>
+    <string name="action_complete_day">Completar Meta</string>
+    <string name="action_freeze_streak">Congelar Racha</string>
+
+    <!-- Creador de 4 Pilares -->
+    <string name="editor_title_new">Crear Hábito Nuevo</string>
+    <string name="editor_title_edit">Editar Hábito</string>
+    <string name="pillar_desire_label">1. Deseo o Motivación</string>
+    <string name="pillar_desire_hint">Ej. Ser un Sr. Developer</string>
+    <string name="pillar_habit_label">2. Hábito (Actividad recurrente)</string>
+    <string name="pillar_habit_hint">Ej. Estudiar programación todos los días</string>
+    <string name="pillar_intensity_label">3. Intensidad</string>
+    <string name="intensity_time">Tiempo (Cronómetro)</string>
+    <string name="intensity_quantity">Cantidad</string>
+    <string name="target_minutes_label">Meta (minutos)</string>
+    <string name="target_quantity_label">Meta en cantidad</string>
+    <string name="unit_label">Unidad (ej. páginas, reps)</string>
+    <string name="pillar_frequency_label">4. Frecuencia</string>
+    <string name="freq_daily">Diariamente</string>
+    <string name="freq_specific_days">Días específicos</string>
+    <string name="freq_times_per_week">Veces / Semana</string>
+    <string name="save_habit">Guardar Hábito</string>
+
+    <!-- Mapa 21 Días y Heatmap GitHub -->
+    <string name="consolidation_title">Consolidación de 21 Días</string>
+    <string name="consolidation_progress">%1$d / 21 días</string>
+    <string name="consolidation_unlocked">¡Consolidado! Mapa Anual GitHub Desbloqueado</string>
+    <string name="streak_label">Racha Actual: %1$d d</string>
+    <string name="best_streak_label">Mejor Racha: %1$d d</string>
+    <string name="status_frozen">Racha Congelada</string>
+
+    <!-- Cronómetro Foreground Service -->
+    <string name="timer_channel_name">Cronómetro de Hábitos</string>
+    <string name="timer_running_title">Enfoque activo: %1$s</string>
+    <string name="timer_paused_title">En pausa: %1$s</string>
+    <string name="timer_pause">Pausar</string>
+    <string name="timer_resume">Reanudar</string>
+    <string name="timer_finish_save">Guardar Sesión</string>
+
+    <!-- Estadísticas -->
+    <string name="stats_title">Estadísticas del Hábito</string>
+    <string name="stats_total_invested">Invertido hacia "%1$s"</string>
+    <string name="stats_adherence_30d">Cumplimiento 30d</string>
+    <string name="stats_weekday_title">Intensidad por Día</string>
+    <string name="stats_weekly_trend">Tendencia 8 Semanas</string>
+
+    <!-- Auth por Correo y Selector de Idioma en Primer Registro -->
+    <string name="auth_register_title">Crear Cuenta</string>
+    <string name="auth_login_title">Iniciar Sesión por Correo</string>
+    <string name="auth_forgot_title">Recuperar Contraseña</string>
+    <string name="auth_email_label">Correo electrónico</string>
+    <string name="auth_password_label">Contraseña (mín. 8 caracteres)</string>
+    <string name="auth_name_label">Nombre</string>
+    <string name="auth_language_question">¿En qué idioma usarás Memorialo?</string>
+    <string name="lang_english">English</string>
+    <string name="lang_spanish">Español</string>
+    <string name="lang_portuguese">Português</string>
+    <string name="auth_submit_register">Registrarme y Sincronizar</string>
+    <string name="auth_submit_login">Iniciar Sesión</string>
+    <string name="auth_switch_to_login">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="auth_switch_to_register">¿Nuevo en Memorialo? Crear cuenta</string>
+    <string name="auth_forgot_link">¿Olvidaste tu contraseña?</string>
+
+    <!-- Monetización y Paywall -->
+    <string name="ad_gate_extra_habit_title">Desbloquear Nuevo Hábito</string>
+    <string name="ad_gate_extra_habit_body">Tus primeros 2 hábitos son gratis. Mira un video corto para crear uno adicional, o pásate a Pro.</string>
+    <string name="ad_gate_week_title">Habilitar Registros de la Semana</string>
+    <string name="ad_gate_week_body">Mira un video corto para editar días anteriores de esta semana (pase de 15 min), o desbloquéalo siempre con Pro.</string>
+    <string name="ad_gate_freeze_title">Congelar Racha</string>
+    <string name="ad_gate_freeze_body">Protege el día de hoy o rescata el día de ayer sin perder tu racha actual.</string>
+    <string name="watch_rewarded_video">Ver Video Corto</string>
+    <string name="go_pro_cta">Quitar Publicidad con Pro</string>
+    <string name="paywall_title">Memorialo Pro</string>
+    <string name="paywall_subtitle">Cero publicidad, hábitos ilimitados, edición semanal libre y 4 congeladores al mes.</string>
+    <string name="plan_monthly">$2.99 / mes</string>
+    <string name="plan_yearly">$24.99 / año</string>
+    <string name="plan_yearly_badge">Ahorra 30%</string>
+    <string name="restore_purchases">Restaurar Compras</string>
+
+    <!-- Ajustes -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_language">Idioma de la App</string>
+    <string name="settings_account">Cuenta y Respaldo</string>
+    <string name="settings_sync_now">Sincronizar Ahora</string>
+    <string name="settings_logout">Cerrar Sesión</string>
+</resources>

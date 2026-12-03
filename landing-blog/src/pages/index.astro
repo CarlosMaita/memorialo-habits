@@ -1,0 +1,8 @@
+---
+import { resolveRedirectForUnprefixedPath } from "../i18n/geo";
+
+export const prerender = false;
+
+const redirect = resolveRedirectForUnprefixedPath(Astro.url.pathname, Astro.request.headers);
+return Astro.redirect(redirect?.targetPath ?? "/en/", 302);
+---

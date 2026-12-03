@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Memorialo</string>
+
+    <!-- Navigation & Home -->
+    <string name="home_title">Today\'s Habits</string>
+    <string name="home_subtitle_offline">Saved locally on device</string>
+    <string name="home_subtitle_synced">Synced to your account</string>
+    <string name="home_empty_title">Build your first habit</string>
+    <string name="home_empty_body">Connect your deepest Desire to your first 21 days of measurable action.</string>
+    <string name="action_new_habit">New Habit</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_pro">Pro</string>
+    <string name="action_stats">Stats</string>
+    <string name="action_start_timer">Stopwatch</string>
+    <string name="action_complete_day">Complete Target</string>
+    <string name="action_freeze_streak">Freeze Streak</string>
+
+    <!-- 4 Pillars Habit Editor -->
+    <string name="editor_title_new">Create New Habit</string>
+    <string name="editor_title_edit">Edit Habit</string>
+    <string name="pillar_desire_label">1. Desire / Motivation</string>
+    <string name="pillar_desire_hint">e.g. Become a Sr. Developer</string>
+    <string name="pillar_habit_label">2. Habit (Recurring Action)</string>
+    <string name="pillar_habit_hint">e.g. Study programming every day</string>
+    <string name="pillar_intensity_label">3. Intensity</string>
+    <string name="intensity_time">Time (Stopwatch)</string>
+    <string name="intensity_quantity">Quantity</string>
+    <string name="target_minutes_label">Target (minutes)</string>
+    <string name="target_quantity_label">Target amount</string>
+    <string name="unit_label">Unit (e.g. pages, reps)</string>
+    <string name="pillar_frequency_label">4. Frequency</string>
+    <string name="freq_daily">Daily</string>
+    <string name="freq_specific_days">Specific Days</string>
+    <string name="freq_times_per_week">Times / Week</string>
+    <string name="save_habit">Save Habit</string>
+
+    <!-- 21-Day Map & GitHub Heatmap -->
+    <string name="consolidation_title">21-Day Consolidation</string>
+    <string name="consolidation_progress">%1$d / 21 days</string>
+    <string name="consolidation_unlocked">Consolidated! 365-Day GitHub Map Unlocked</string>
+    <string name="streak_label">Current Streak: %1$d d</string>
+    <string name="best_streak_label">Best Streak: %1$d d</string>
+    <string name="status_frozen">Streak Frozen</string>
+
+    <!-- Stopwatch Foreground Service -->
+    <string name="timer_channel_name">Habit Stopwatch</string>
+    <string name="timer_running_title">Focusing on: %1$s</string>
+    <string name="timer_paused_title">Paused: %1$s</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_resume">Resume</string>
+    <string name="timer_finish_save">Save Session</string>
+
+    <!-- Stats -->
+    <string name="stats_title">Habit Statistics</string>
+    <string name="stats_total_invested">Invested toward "%1$s"</string>
+    <string name="stats_adherence_30d">30-Day Adherence</string>
+    <string name="stats_weekday_title">Intensity by Weekday</string>
+    <string name="stats_weekly_trend">8-Week Trend</string>
+
+    <!-- Email Auth & First-Registration Language Selection -->
+    <string name="auth_register_title">Create Account</string>
+    <string name="auth_login_title">Sign In with Email</string>
+    <string name="auth_forgot_title">Reset Password</string>
+    <string name="auth_email_label">Email address</string>
+    <string name="auth_password_label">Password (min 8 chars)</string>
+    <string name="auth_name_label">Display name</string>
+    <string name="auth_language_question">Which language will you use in Memorialo?</string>
+    <string name="lang_english">English</string>
+    <string name="lang_spanish">Español</string>
+    <string name="lang_portuguese">Português</string>
+    <string name="auth_submit_register">Register &amp; Sync</string>
+    <string name="auth_submit_login">Sign In</string>
+    <string name="auth_switch_to_login">Already have an account? Sign In</string>
+    <string name="auth_switch_to_register">New to Memorialo? Create Account</string>
+    <string name="auth_forgot_link">Forgot password?</string>
+
+    <!-- Monetization & Paywall -->
+    <string name="ad_gate_extra_habit_title">Unlock Another Habit</string>
+    <string name="ad_gate_extra_habit_body">Your first 2 habits are free. Watch a short video to add another habit, or go Pro for unlimited habits.</string>
+    <string name="ad_gate_week_title">Unlock Week Records</string>
+    <string name="ad_gate_week_body">Watch a short video to log or edit earlier days of this week (15-min pass), or unlock forever with Pro.</string>
+    <string name="ad_gate_freeze_title">Freeze Your Streak</string>
+    <string name="ad_gate_freeze_body">Protect your streak today or rescue yesterday without losing momentum.</string>
+    <string name="watch_rewarded_video">Watch Short Video</string>
+    <string name="go_pro_cta">Remove Ads with Pro</string>
+    <string name="paywall_title">Memorialo Pro</string>
+    <string name="paywall_subtitle">Zero ads, unlimited habits, free week edits, and 4 monthly streak freezes.</string>
+    <string name="plan_monthly">$2.99 / month</string>
+    <string name="plan_yearly">$24.99 / year</string>
+    <string name="plan_yearly_badge">Save 30%</string>
+    <string name="restore_purchases">Restore Purchases</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">App Language</string>
+    <string name="settings_account">Cloud Sync Account</string>
+    <string name="settings_sync_now">Sync Now</string>
+    <string name="settings_logout">Sign Out</string>
+</resources>

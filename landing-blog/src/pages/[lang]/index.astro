@@ -1,0 +1,212 @@
+---
+import { PRICING, SUPPORTED_LOCALES, type SupportedLocale } from "@memorialo/shared-contracts";
+import { getCollection } from "astro:content";
+import InteractiveHabitPreview from "../../components/InteractiveHabitPreview.astro";
+import PricingSection from "../../components/PricingSection.astro";
+import { getUiCopy } from "../../i18n/translations";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({
+    params: { lang },
+  }));
+}
+
+const lang = Astro.params.lang as SupportedLocale;
+const copy = getUiCopy(lang);
+const siteBase = (Astro.site?.toString() ?? "https://memorialo.app").replace(/\/$/, "");
+const canonicalUrl = `${siteBase}/${lang}/`;
+
+const alternateUrls: Record<SupportedLocale, string> = {
+  en: `${siteBase}/en/`,
+  es: `${siteBase}/es/`,
+  pt: `${siteBase}/pt/`,
+};
+
+const allPosts = await getCollection("blog", ({ data }) => data.lang === lang);
+const latestPosts = allPosts
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const playStoreUrl =
+  import.meta.env.PUBLIC_PLAY_STORE_URL ??
+  "https://play.google.com/store/apps/details?id=com.memorialo.app";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Memorialo",
+    operatingSystem: "Android",
+    applicationCategory: "ProductivityApplication",
+    inLanguage: lang,
+    url: canonicalUrl,
+    offers: [
+      {
+        "@type": "Offer",
+        price: "0.00",
+        priceCurrency: "USD",
+        name: copy.pricing.freeTitle,
+      },
+      {
+        "@type": "Offer",
+        price: String(PRICING.monthlyUsd),
+        priceCurrency: "USD",
+        name: `${copy.pricing.proTitle} (${copy.pricing.monthlyLabel})`,
+      },
+      {
+        "@type": "Offer",
+        price: String(PRICING.yearlyUsd),
+        priceCurrency: "USD",
+        name: `${copy.pricing.proTitle} (${copy.pricing.yearlyLabel})`,
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: copy.faq.items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={copy.seo.homeTitle}
+  description={copy.seo.homeDescription}
+  canonicalUrl={canonicalUrl}
+  alternateUrls={alternateUrls}
+  jsonLd={jsonLd}
+>
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <h1 class="hero-title">{copy.hero.title}</h1>
+        <p class="hero-subtitle">{copy.hero.subtitle}</p>
+        <div class="hero-cta-row">
+          <a href={playStoreUrl} class="btn btn-primary" rel="noopener">
+            {copy.hero.ctaPrimary}
+          </a>
+          <a href="#simulator" class="btn btn-secondary">
+            {copy.hero.ctaSecondary}
+          </a>
+        </div>
+        <p class="hero-caption">{copy.hero.pillarsCaption}</p>
+      </div>
+
+      <div id="simulator">
+        <InteractiveHabitPreview lang={lang} />
+      </div>
+    </div>
+  </section>
+
+  <section id="pillars" class="section section-muted">
+    <div class="container">
+      <div class="section-header">
+        <h2>{copy.pillars.heading}</h2>
+        <p>{copy.pillars.subheading}</p>
+      </div>
+
+      <div class="cards-4">
+        {
+          copy.pillars.items.map((pillar) => (
+            <article class="card">
+              <div class="card-num">{pillar.number}</div>
+              <h3 style="font-size:1.12rem;">{pillar.name}</h3>
+              <div class="card-example">{pillar.example}</div>
+              <p style="font-size:0.92rem; margin:0;">{pillar.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>{copy.features.heading}</h2>
+        <p>{copy.features.subheading}</p>
+      </div>
+
+      <div class="cards-2">
+        {
+          copy.features.items.map((feature) => (
+            <article class="card">
+              <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent-forest); font-weight:600; margin-bottom:0.5rem;">
+                {feature.detail}
+              </div>
+              <h3 style="font-size:1.25rem;">{feature.title}</h3>
+              <p style="margin:0;">{feature.description}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <PricingSection lang={lang} />
+
+  <section class="section section-muted">
+    <div class="container">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1rem; margin-bottom:2.25rem;">
+        <div style="max-width:640px;">
+          <h2 style="font-size: clamp(1.75rem, 3vw, 2.25rem);">{copy.blogPreview.heading}</h2>
+          <p style="margin:0;">{copy.blogPreview.subheading}</p>
+        </div>
+        <a href={`/${lang}/blog/`} class="btn btn-secondary btn-sm">
+          {copy.blogPreview.viewAll}
+        </a>
+      </div>
+
+      <div class="cards-3">
+        {
+          latestPosts.map((post) => (
+            <article class="card" style="display:flex; flex-direction:column;">
+              <div style="font-family:var(--font-mono); font-size:0.76rem; color:var(--accent-forest); font-weight:600; margin-bottom:0.5rem;">
+                {copy.blogPage.categories[post.data.category]} · {post.data.readingTimeMinutes} {copy.blogPreview.minRead}
+              </div>
+              <h3 style="font-size:1.15rem;">
+                <a href={`/${lang}/blog/${post.data.slug}/`}>{post.data.title}</a>
+              </h3>
+              <p style="font-size:0.92rem; flex:1;">{post.data.description}</p>
+              <a
+                href={`/${lang}/blog/${post.data.slug}/`}
+                style="font-weight:600; font-size:0.9rem; color:var(--accent-forest);"
+              >
+                {copy.blogPreview.readArticle} →
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>{copy.faq.heading}</h2>
+      </div>
+      <div class="faq-list">
+        {
+          copy.faq.items.map((item) => (
+            <details class="faq-item">
+              <summary>{item.question}</summary>
+              <p style="margin:0.75rem 0 0; font-size:0.95rem;">{item.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

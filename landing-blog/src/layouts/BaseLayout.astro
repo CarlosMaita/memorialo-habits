@@ -1,0 +1,145 @@
+---
+import type { SupportedLocale } from "@memorialo/shared-contracts";
+import { getUiCopy } from "../i18n/translations";
+import "../styles/global.css";
+import HreflangHead from "../components/HreflangHead.astro";
+import LanguageSwitcher from "../components/LanguageSwitcher.astro";
+
+interface Props {
+  lang: SupportedLocale;
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  alternateUrls: Record<SupportedLocale, string>;
+  jsonLd?: Array<Record<string, unknown>>;
+}
+
+const { lang, title, description, canonicalUrl, alternateUrls, jsonLd } = Astro.props;
+const copy = getUiCopy(lang);
+const playStoreUrl =
+  import.meta.env.PUBLIC_PLAY_STORE_URL ??
+  "https://play.google.com/store/apps/details?id=com.memorialo.app";
+---
+
+<!doctype html>
+<html lang={copy.htmlLang}>
+  <head>
+    <HreflangHead
+      title={title}
+      description={description}
+      lang={lang}
+      ogLocale={copy.ogLocale}
+      canonicalUrl={canonicalUrl}
+      alternateUrls={alternateUrls}
+      jsonLd={jsonLd}
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href={`/${lang}/`} class="brand-mark" aria-label="Memorialo">
+          <span class="brand-tiles" aria-hidden="true">
+            <span style="background: var(--heat-2);"></span>
+            <span style="background: var(--heat-4);"></span>
+            <span style="background: var(--heat-3);"></span>
+            <span style="background: var(--heat-4);"></span>
+          </span>
+          <span>Memorialo</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href={`/${lang}/#pillars`}>{copy.nav.howItWorks}</a>
+          <a href={`/${lang}/#simulator`}>{copy.nav.map21}</a>
+          <a href={`/${lang}/#pricing`}>{copy.nav.pricing}</a>
+          <a href={`/${lang}/blog/`}>{copy.nav.blog}</a>
+        </nav>
+
+        <div class="header-actions">
+          <LanguageSwitcher
+            currentLang={lang}
+            alternateUrls={alternateUrls}
+            label={copy.nav.languageLabel}
+          />
+          <a href={playStoreUrl} class="btn btn-primary btn-sm" rel="noopener">
+            {copy.nav.downloadAndroid}
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a href={`/${lang}/`} class="brand-mark" style="margin-bottom: 0.75rem;">
+              <span class="brand-tiles" aria-hidden="true">
+                <span style="background: var(--heat-2);"></span>
+                <span style="background: var(--heat-4);"></span>
+                <span style="background: var(--heat-3);"></span>
+                <span style="background: var(--heat-4);"></span>
+              </span>
+              <span>Memorialo</span>
+            </a>
+            <p style="font-size: 0.9rem; max-width: 300px;">{copy.footer.tagline}</p>
+          </div>
+
+          <div>
+            <strong style="font-family: var(--font-display); font-size: 0.9rem;">{copy.footer.product}</strong>
+            <ul class="footer-links">
+              <li><a href={`/${lang}/#pillars`}>{copy.nav.howItWorks}</a></li>
+              <li><a href={`/${lang}/#simulator`}>{copy.nav.map21}</a></li>
+              <li><a href={`/${lang}/#pricing`}>{copy.nav.pricing}</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <strong style="font-family: var(--font-display); font-size: 0.9rem;">{copy.footer.resources}</strong>
+            <ul class="footer-links">
+              <li><a href={`/${lang}/blog/`}>{copy.nav.blog}</a></li>
+              <li><a href={`/${lang}/rss.xml`}>RSS Feed</a></li>
+              <li><a href="/sitemap-index.xml">Sitemap</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <strong style="font-family: var(--font-display); font-size: 0.9rem;">{copy.footer.languages}</strong>
+            <ul class="footer-links">
+              <li>
+                <a
+                  href={new URL(alternateUrls.en).pathname}
+                  onclick="document.cookie='memorialo_locale=en; Path=/; Max-Age=31536000; SameSite=Lax';"
+                >
+                  English
+                </a>
+              </li>
+              <li>
+                <a
+                  href={new URL(alternateUrls.es).pathname}
+                  onclick="document.cookie='memorialo_locale=es; Path=/; Max-Age=31536000; SameSite=Lax';"
+                >
+                  Español
+                </a>
+              </li>
+              <li>
+                <a
+                  href={new URL(alternateUrls.pt).pathname}
+                  onclick="document.cookie='memorialo_locale=pt; Path=/; Max-Age=31536000; SameSite=Lax';"
+                >
+                  Português
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border-light); padding-top: 1.25rem; font-size: 0.85rem; color: var(--ink-muted);">
+          © {new Date().getFullYear()} {copy.footer.rights}
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

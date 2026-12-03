@@ -1,0 +1,19 @@
+{
+  "name": "memorialo-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter @memorialo/shared-contracts build && pnpm --filter api-server build && pnpm --filter landing-blog build",
+    "test": "pnpm --filter @memorialo/shared-contracts test && pnpm --filter api-server test && pnpm --filter landing-blog test",
+    "dev:api": "pnpm --filter api-server dev",
+    "dev:web": "pnpm --filter landing-blog dev",
+    "verify": "bash ./scripts/verify-all.sh"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}
