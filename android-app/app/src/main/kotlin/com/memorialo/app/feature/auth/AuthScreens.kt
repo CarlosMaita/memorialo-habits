@@ -13,6 +13,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -35,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.memorialo.app.AppContainer
 import com.memorialo.app.R
 import com.memorialo.app.core.i18n.SupportedLocale
+import com.memorialo.app.ui.components.MemorialoIcons
 import kotlinx.coroutines.launch
 
 /**
@@ -67,7 +70,11 @@ fun RegisterScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.auth_register_title), fontWeight = FontWeight.Bold) },
-                navigationIcon = { TextButton(onClick = onBack) { Text("←") } },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(imageVector = MemorialoIcons.ArrowBack, contentDescription = null)
+                    }
+                },
             )
         },
     ) { padding ->
@@ -189,7 +196,11 @@ fun LoginScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.auth_login_title), fontWeight = FontWeight.Bold) },
-                navigationIcon = { TextButton(onClick = onBack) { Text("←") } },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(imageVector = MemorialoIcons.ArrowBack, contentDescription = null)
+                    }
+                },
             )
         },
     ) { padding ->
@@ -275,7 +286,11 @@ fun ForgotPasswordScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.auth_forgot_title), fontWeight = FontWeight.Bold) },
-                navigationIcon = { TextButton(onClick = onDone) { Text("←") } },
+                navigationIcon = {
+                    IconButton(onClick = onDone) {
+                        Icon(imageVector = MemorialoIcons.ArrowBack, contentDescription = null)
+                    }
+                },
             )
         },
     ) { padding ->

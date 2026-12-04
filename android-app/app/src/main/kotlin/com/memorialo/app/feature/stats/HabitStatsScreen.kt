@@ -1,5 +1,6 @@
 package com.memorialo.app.feature.stats
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,14 +10,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,9 +33,9 @@ import com.memorialo.app.AppContainer
 import com.memorialo.app.R
 import com.memorialo.app.domain.HabitDomainEngine
 import com.memorialo.app.domain.IntensityType
+import com.memorialo.app.ui.components.MemorialoIcons
 import com.memorialo.app.ui.components.WeekdayBarChart
 import com.memorialo.app.ui.components.WeeklyTrendChart
-import com.memorialo.app.ui.theme.MemorialoColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,7 +64,11 @@ fun HabitStatsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.stats_title), fontWeight = FontWeight.Bold) },
-                navigationIcon = { TextButton(onClick = onBack) { Text("←") } },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(imageVector = MemorialoIcons.ArrowBack, contentDescription = null)
+                    }
+                },
             )
         },
     ) { padding ->
@@ -73,7 +80,11 @@ fun HabitStatsScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(
+    shape = RoundedCornerShape(18.dp),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = stringResource(R.string.stats_total_invested, currentHabit.desire),
@@ -122,7 +133,11 @@ fun HabitStatsScreen(
                 )
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(
+    shape = RoundedCornerShape(18.dp),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.stats_weekday_title), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
@@ -130,7 +145,11 @@ fun HabitStatsScreen(
                 }
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(
+    shape = RoundedCornerShape(18.dp),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.stats_weekly_trend), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
@@ -149,7 +168,9 @@ private fun StatKpiCard(
 ) {
     Card(
         modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(text = value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)

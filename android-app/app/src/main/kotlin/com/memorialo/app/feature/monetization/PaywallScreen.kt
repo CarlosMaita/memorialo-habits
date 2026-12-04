@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -30,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.memorialo.app.AppContainer
 import com.memorialo.app.R
-import com.memorialo.app.ui.theme.MemorialoColors
+import com.memorialo.app.ui.components.MemorialoIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,7 +47,11 @@ fun PaywallScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.paywall_title), fontWeight = FontWeight.Bold) },
-                navigationIcon = { TextButton(onClick = onBack) { Text("←") } },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(imageVector = MemorialoIcons.ArrowBack, contentDescription = null)
+                    }
+                },
             )
         },
     ) { padding ->
@@ -68,6 +75,7 @@ fun PaywallScreen(
 
             // Annual Plan ($24.99 / yr - 30% OFF)
             Card(
+                shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
             ) {
@@ -108,7 +116,11 @@ fun PaywallScreen(
             }
 
             // Monthly Plan ($2.99 / mo)
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Text(
                         text = stringResource(R.string.plan_monthly),

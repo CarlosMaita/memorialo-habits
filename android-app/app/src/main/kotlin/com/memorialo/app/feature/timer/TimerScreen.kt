@@ -2,6 +2,7 @@ package com.memorialo.app.feature.timer
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -20,6 +23,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -49,6 +54,7 @@ import com.memorialo.app.AppContainer
 import com.memorialo.app.R
 import com.memorialo.app.domain.ActiveTimerStatus
 import com.memorialo.app.domain.TimerEngine
+import com.memorialo.app.ui.components.MemorialoIcons
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -109,7 +115,11 @@ fun TimerScreen(
         topBar = {
             TopAppBar(
                 title = { Text(currentHabit?.title ?: stringResource(R.string.action_start_timer), fontWeight = FontWeight.Bold) },
-                navigationIcon = { TextButton(onClick = onSavedAndExit) { Text("←") } },
+                navigationIcon = {
+                    IconButton(onClick = onSavedAndExit) {
+                        Icon(imageVector = MemorialoIcons.ArrowBack, contentDescription = null)
+                    }
+                },
             )
         },
     ) { padding ->
@@ -170,6 +180,12 @@ fun TimerScreen(
                         isPaused -> R.string.timer_resume
                         else -> R.string.timer_play
                     }
+                    Icon(
+                        imageVector = if (isRunning) MemorialoIcons.Pause else MemorialoIcons.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
                     Text(stringResource(labelRes))
                 }
 
@@ -193,7 +209,9 @@ fun TimerScreen(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),

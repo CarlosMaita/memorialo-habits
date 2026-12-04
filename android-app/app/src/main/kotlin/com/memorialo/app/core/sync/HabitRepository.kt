@@ -42,6 +42,7 @@ import com.memorialo.app.domain.RewardedActionType
 import com.memorialo.app.domain.TimerEngine
 import com.memorialo.app.domain.UnlockSource
 import com.memorialo.app.feature.notifications.HabitReminderScheduler
+import com.memorialo.app.feature.widget.HabitWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -328,6 +329,52 @@ class HabitRepository(
                 updatedAtMs = timeProvider.nowEpochMs(),
             ),
         )
+    }
+
+    suspend fun markOnboardingCompleted() {
+        ensureAppState()
+        val curr = appStateDao.getState() ?: return
+        if (curr.onboardingCompleted == 1) return
+        appStateDao.upsert(
+            curr.copy(
+                onboardingCompleted = 1,
+                updatedAtMs = timeProvider.nowEpochMs(),
+            ),
+        )
+    }
+
+    suspend fun deleteAccount() {
+        apiClient.deleteAccount()
+        val allHabits = habitDao.getAllNonDeleted()
+        allHabits.forEach { HabitReminderScheduler.cancel(context, it.id) }
+
+        val nowMs = timeProvider.nowEpochMs()
+        db.withTransaction {
+            outboxDao.deleteAll()
+            freezeDao.deleteAll()
+            timerDao.deleteAllActiveTimers()
+            timerDao.deleteAllSessions()
+            dailyLogDao.deleteAll()
+            habitDao.deleteAll()
+            val curr = appStateDao.getState()
+            if (curr != null) {
+                appStateDao.upsert(
+                    curr.copy(
+                        loggedInUserId = null,
+                        loggedInEmail = null,
+                        lastPullServerVersion = 0,
+                        isProCached = 0,
+                        proEntitlementUntilMs = null,
+                        proMonthlyFreezesRemaining = 0,
+                        extraHabitCredits = 0,
+                        weekEditUnlockedUntilMs = 0,
+                        onboardingCompleted = 0,
+                        updatedAtMs = nowMs,
+                    ),
+                )
+            }
+        }
+        HabitWidgetProvider.requestUpdate(context)
     }
 
     suspend fun setDailyAchievement(
@@ -915,6 +962,7 @@ class HabitRepository(
             cursor = pullRes.nextVersion
             if (!pullRes.hasMore) break
         }
+        HabitWidgetProvider.requestUpdate(context)
         return true
     }
 
@@ -969,6 +1017,7 @@ class HabitRepository(
     }
 
     private suspend fun triggerImmediateSyncIfLoggedIn(): Boolean {
+        HabitWidgetProvider.requestUpdate(context)
         enqueueBackgroundSync()
         val state = appStateDao.getState() ?: return false
         if (state.loggedInUserId == null) return false

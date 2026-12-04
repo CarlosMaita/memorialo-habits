@@ -1,5 +1,6 @@
 package com.memorialo.app.feature.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,15 +14,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -47,6 +53,7 @@ import com.memorialo.app.AppContainer
 import com.memorialo.app.R
 import com.memorialo.app.core.i18n.SupportedLocale
 import com.memorialo.app.domain.AppThemeStyle
+import com.memorialo.app.ui.components.MemorialoIcons
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,6 +63,8 @@ fun SettingsScreen(
     onOpenRegister: () -> Unit,
     onOpenLogin: () -> Unit,
     onOpenPaywall: () -> Unit,
+    onOpenOnboarding: () -> Unit,
+    onAccountDeleted: () -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -65,6 +74,9 @@ fun SettingsScreen(
     val pendingSync by container.repository.observePendingSyncCount().collectAsStateWithLifecycle(initialValue = 0)
     var syncFeedback by remember { mutableStateOf<String?>(null) }
     var syncing by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    var deletingAccount by remember { mutableStateOf(false) }
+    var deleteError by remember { mutableStateOf<String?>(null) }
 
     val activeTheme = appState?.themeStyle ?: AppThemeStyle.CLASSIC
 
@@ -72,7 +84,11 @@ fun SettingsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.settings_title), fontWeight = FontWeight.Bold) },
-                navigationIcon = { TextButton(onClick = onBack) { Text("←") } },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(imageVector = MemorialoIcons.ArrowBack, contentDescription = null)
+                    }
+                },
             )
         },
     ) { padding ->
@@ -85,9 +101,24 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // App Theme & Color Style Picker
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.theme_section_title), fontWeight = FontWeight.Bold)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = MemorialoIcons.Palette,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(stringResource(R.string.theme_section_title), fontWeight = FontWeight.Bold)
+                    }
                     Spacer(Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -118,7 +149,11 @@ fun SettingsScreen(
                 }
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.settings_language), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
@@ -136,9 +171,24 @@ fun SettingsScreen(
                 }
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.settings_account), fontWeight = FontWeight.Bold)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = MemorialoIcons.Person,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(stringResource(R.string.settings_account), fontWeight = FontWeight.Bold)
+                    }
                     Spacer(Modifier.height(6.dp))
                     val email = appState?.loggedInEmail
                     if (email == null) {
@@ -188,13 +238,20 @@ fun SettingsScreen(
                                             }
                                     }
                                 },
-                                enabled = !syncing,
+                                enabled = !syncing && !deletingAccount,
                                 modifier = Modifier.weight(1f),
                             ) {
+                                Icon(
+                                    imageVector = MemorialoIcons.Refresh,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
                                 Text(stringResource(R.string.settings_sync_now))
                             }
                             OutlinedButton(
                                 onClick = { scope.launch { container.repository.logout() } },
+                                enabled = !deletingAccount,
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Text(stringResource(R.string.settings_logout))
@@ -208,17 +265,61 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         }
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedButton(
+                            onClick = {
+                                deleteError = null
+                                showDeleteConfirm = true
+                            },
+                            enabled = !deletingAccount,
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error,
+                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(
+                                imageVector = MemorialoIcons.Delete,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.settings_delete_account))
+                        }
+                        if (deleteError != null) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = deleteError!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     }
                 }
             }
 
             if (archivedHabits.isNotEmpty()) {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Text(stringResource(R.string.archived_habits_title), fontWeight = FontWeight.Bold)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = MemorialoIcons.Archive,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(stringResource(R.string.archived_habits_title), fontWeight = FontWeight.Bold)
+                        }
                         archivedHabits.forEach { archived ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -240,6 +341,12 @@ fun SettingsScreen(
                                         }
                                     },
                                 ) {
+                                    Icon(
+                                        imageVector = MemorialoIcons.Restore,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(Modifier.width(4.dp))
                                     Text(stringResource(R.string.action_unarchive))
                                 }
                             }
@@ -248,16 +355,88 @@ fun SettingsScreen(
                 }
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.paywall_title), fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = MemorialoIcons.Sparkles,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(stringResource(R.string.paywall_title), fontWeight = FontWeight.Bold)
+                    }
                     Button(onClick = onOpenPaywall, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.go_pro_cta))
+                    }
+                    OutlinedButton(onClick = onOpenOnboarding, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.settings_replay_onboarding))
                     }
                 }
             }
         }
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { if (!deletingAccount) showDeleteConfirm = false },
+            title = {
+                Text(
+                    text = stringResource(R.string.delete_account_confirm_title),
+                    fontWeight = FontWeight.Bold,
+                )
+            },
+            text = { Text(stringResource(R.string.delete_account_confirm_body)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        deletingAccount = true
+                        deleteError = null
+                        scope.launch {
+                            runCatching { container.repository.deleteAccount() }
+                                .onSuccess {
+                                    deletingAccount = false
+                                    showDeleteConfirm = false
+                                    onAccountDeleted()
+                                }
+                                .onFailure { err ->
+                                    deletingAccount = false
+                                    showDeleteConfirm = false
+                                    deleteError = context.getString(
+                                        R.string.delete_account_error,
+                                        err.message ?: "error",
+                                    )
+                                }
+                        }
+                    },
+                    enabled = !deletingAccount,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                ) {
+                    Text(stringResource(R.string.delete_account_confirm_cta))
+                }
+            },
+            dismissButton = {
+                IconButton(
+                    onClick = { showDeleteConfirm = false },
+                    enabled = !deletingAccount,
+                ) {
+                    Icon(imageVector = MemorialoIcons.Close, contentDescription = null)
+                }
+            },
+        )
     }
 }
 

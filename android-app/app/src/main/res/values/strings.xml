@@ -135,6 +135,37 @@
     <string name="settings_account">Cloud Sync Account</string>
     <string name="settings_sync_now">Sync Now</string>
     <string name="settings_logout">Sign Out</string>
+    <string name="settings_delete_account">Delete Account</string>
+    <string name="delete_account_confirm_title">Delete your account permanently?</string>
+    <string name="delete_account_confirm_body">This will permanently erase your account, habits, logs, and cloud history. This action cannot be undone.</string>
+    <string name="delete_account_confirm_cta">Delete permanently</string>
+    <string name="delete_account_error">Could not delete account: %1$s</string>
+    <string name="settings_replay_onboarding">View Welcome Guide</string>
     <string name="sync_success">Synced with server successfully</string>
     <string name="sync_error">Could not sync with server: %1$s</string>
+
+    <!-- Home Screen Widget -->
+    <string name="widget_description">Track your daily habits and streaks right from your home screen</string>
+    <string name="widget_empty">Tap to create your first 21-day habit</string>
+
+    <!-- 30-Second Guided Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_pillar_21d">21 Days</string>
+    <string name="onboarding_step1_title">Turn desire into daily action</string>
+    <string name="onboarding_step1_subtitle">Every habit connects your purpose, measurable intensity, and a 21-day GitHub map. Pick your style to start.</string>
+    <string name="onboarding_step2_title">Your first habit in 10 seconds</string>
+    <string name="onboarding_step2_subtitle">Tap a template or write your own Desire and Habit.</string>
+    <string name="onboarding_step3_title">Ready to lock it in</string>
+    <string name="onboarding_step3_subtitle">Set an optional daily alarm so you never miss day one.</string>
+    <string name="onboarding_finish_cta">Create my first habit</string>
+    <string name="onboarding_preset_1_desire">Become a Sr. Developer</string>
+    <string name="onboarding_preset_1_habit">Study programming</string>
+    <string name="onboarding_preset_2_desire">Feel strong &amp; healthy</string>
+    <string name="onboarding_preset_2_habit">Train / Exercise</string>
+    <string name="onboarding_preset_3_desire">Grow my knowledge</string>
+    <string name="onboarding_preset_3_habit">Read a book</string>
+    <string name="onboarding_preset_4_desire">Speak fluent English</string>
+    <string name="onboarding_preset_4_habit">Practice English</string>
 </resources>

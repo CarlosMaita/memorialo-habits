@@ -9,6 +9,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +20,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -27,10 +31,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,6 +69,7 @@ import com.memorialo.app.feature.notifications.HabitReminderScheduler
 import com.memorialo.app.ui.components.CelebrationConfettiOverlay
 import com.memorialo.app.ui.components.Consolidation21DaysGrid
 import com.memorialo.app.ui.components.GitHubYearHeatmap
+import com.memorialo.app.ui.components.MemorialoIcons
 import com.memorialo.app.ui.components.SlideToFillProgressBar
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -176,13 +184,23 @@ fun HabitDetailScreen(
             topBar = {
                 TopAppBar(
                     title = { Text(currentHabit.title, maxLines = 1, fontWeight = FontWeight.Bold) },
-                    navigationIcon = { TextButton(onClick = onBack) { Text("←") } },
-                    actions = {
-                        TextButton(onClick = onEditHabit) {
-                            Text(stringResource(R.string.action_edit))
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(imageVector = MemorialoIcons.ArrowBack, contentDescription = null)
                         }
-                        TextButton(onClick = { showArchiveConfirm = true }) {
-                            Text(stringResource(R.string.action_archive))
+                    },
+                    actions = {
+                        IconButton(onClick = onEditHabit) {
+                            Icon(
+                                imageVector = MemorialoIcons.Edit,
+                                contentDescription = stringResource(R.string.action_edit),
+                            )
+                        }
+                        IconButton(onClick = { showArchiveConfirm = true }) {
+                            Icon(
+                                imageVector = MemorialoIcons.Archive,
+                                contentDescription = stringResource(R.string.action_archive),
+                            )
                         }
                     },
                 )
@@ -196,25 +214,57 @@ fun HabitDetailScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = currentHabit.desire.uppercase(),
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(Modifier.height(6.dp))
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ) {
+                            Text(
+                                text = currentHabit.desire.uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            )
+                        }
+                        Spacer(Modifier.height(10.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(stringResource(R.string.streak_label, currentHabit.currentStreak), fontWeight = FontWeight.SemiBold)
-                            Text(stringResource(R.string.best_streak_label, currentHabit.bestStreak))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                Icon(
+                                    imageVector = MemorialoIcons.Flame,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(17.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.streak_label, currentHabit.currentStreak),
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.best_streak_label, currentHabit.bestStreak),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }
 
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
                             text = if (currentHabit.isConsolidated) {
@@ -231,6 +281,7 @@ fun HabitDetailScreen(
                                 currentHabit.consolidatedDaysCount.coerceAtMost(21),
                             ),
                             color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
                         )
                         Spacer(Modifier.height(12.dp))
                         if (currentHabit.isConsolidated) {
@@ -249,7 +300,11 @@ fun HabitDetailScreen(
                 }
 
                 // Minimalist finger-slide achievement card
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -266,15 +321,31 @@ fun HabitDetailScreen(
                                     stringResource(R.string.detail_daily_achievement_title)
                                 },
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
                             )
-                            Text(
-                                text = "$previewDisplay / $maxDisplay $displayUnit ✎",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold,
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
                                 modifier = Modifier.clickable { showManualDialog = true },
-                            )
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Text(
+                                        text = "$previewDisplay / $maxDisplay $displayUnit",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Icon(
+                                        imageVector = MemorialoIcons.Edit,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(13.dp),
+                                    )
+                                }
+                            }
                         }
 
                         if (isTimeHabit && timerMinutesToday > 0) {
@@ -309,6 +380,12 @@ fun HabitDetailScreen(
                                 onClick = onOpenTimer,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
+                                Icon(
+                                    imageVector = MemorialoIcons.Stopwatch,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.width(8.dp))
                                 Text(stringResource(R.string.action_start_timer))
                             }
                         }
@@ -341,12 +418,24 @@ fun HabitDetailScreen(
                                 },
                                 modifier = Modifier.weight(1f),
                             ) {
+                                Icon(
+                                    imageVector = MemorialoIcons.Snowflake,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
                                 Text(stringResource(R.string.action_freeze_streak))
                             }
                             OutlinedButton(
                                 onClick = onOpenStats,
                                 modifier = Modifier.weight(1f),
                             ) {
+                                Icon(
+                                    imageVector = MemorialoIcons.BarChart,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
                                 Text(stringResource(R.string.action_stats))
                             }
                         }
@@ -354,7 +443,11 @@ fun HabitDetailScreen(
                 }
 
                 // Alarm reminder card
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -364,13 +457,25 @@ fun HabitDetailScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.reminder_card_title), fontWeight = FontWeight.Bold)
-                                Text(
-                                    text = stringResource(R.string.reminder_toggle_label),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(
+                                    imageVector = MemorialoIcons.Alarm,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
                                 )
+                                Column {
+                                    Text(stringResource(R.string.reminder_card_title), fontWeight = FontWeight.Bold)
+                                    Text(
+                                        text = stringResource(R.string.reminder_toggle_label),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                             Switch(
                                 checked = currentHabit.reminderEnabled,
@@ -510,8 +615,8 @@ fun HabitDetailScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showManualDialog = false }) {
-                    Text("✕")
+                IconButton(onClick = { showManualDialog = false }) {
+                    Icon(imageVector = MemorialoIcons.Close, contentDescription = null)
                 }
             },
         )
@@ -536,8 +641,8 @@ fun HabitDetailScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showArchiveConfirm = false }) {
-                    Text("✕")
+                IconButton(onClick = { showArchiveConfirm = false }) {
+                    Icon(imageVector = MemorialoIcons.Close, contentDescription = null)
                 }
             },
         )

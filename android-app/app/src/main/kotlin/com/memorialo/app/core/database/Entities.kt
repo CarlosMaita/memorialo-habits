@@ -33,6 +33,7 @@ data class LocalAppStateEntity(
     @ColumnInfo(name = "extra_habit_credits") val extraHabitCredits: Int = 0,
     @ColumnInfo(name = "week_edit_unlocked_until_ms") val weekEditUnlockedUntilMs: Long = 0,
     @ColumnInfo(name = "theme_style", defaultValue = "'CLASSIC'") val themeStyle: String = "CLASSIC",
+    @ColumnInfo(name = "onboarding_completed", defaultValue = "0") val onboardingCompleted: Int = 0,
     @ColumnInfo(name = "updated_at_ms") val updatedAtMs: Long,
 )
 
@@ -196,6 +197,7 @@ fun LocalAppStateEntity.toDomain(): LocalAppState = LocalAppState(
     extraHabitCredits = extraHabitCredits,
     weekEditUnlockedUntilMs = weekEditUnlockedUntilMs,
     themeStyle = AppThemeStyle.fromCode(themeStyle),
+    onboardingCompleted = onboardingCompleted == 1,
 )
 
 fun HabitEntity.toDomain(): Habit = Habit(

@@ -20,6 +20,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -49,6 +51,7 @@ import com.memorialo.app.AppContainer
 import com.memorialo.app.R
 import com.memorialo.app.domain.FrequencyType
 import com.memorialo.app.domain.IntensityType
+import com.memorialo.app.ui.components.MemorialoIcons
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -128,7 +131,9 @@ fun HabitEditorScreen(
                     )
                 },
                 navigationIcon = {
-                    TextButton(onClick = onBack) { Text("←") }
+                    IconButton(onClick = onBack) {
+                        Icon(imageVector = MemorialoIcons.ArrowBack, contentDescription = null)
+                    }
                 },
             )
         },

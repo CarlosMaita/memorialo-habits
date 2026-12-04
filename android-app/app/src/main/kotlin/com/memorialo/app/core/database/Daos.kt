@@ -35,6 +35,9 @@ interface HabitDao {
     @Query("SELECT COUNT(*) FROM habits WHERE deleted_at_ms IS NULL AND is_archived = 0")
     suspend fun getActiveHabitCount(): Int
 
+    @Query("SELECT * FROM habits WHERE deleted_at_ms IS NULL AND is_archived = 0 ORDER BY started_on ASC, id ASC")
+    suspend fun getActiveHabitsOnce(): List<HabitEntity>
+
     @Query("SELECT * FROM habits WHERE deleted_at_ms IS NULL")
     suspend fun getAllNonDeleted(): List<HabitEntity>
 
@@ -49,6 +52,9 @@ interface HabitDao {
 
     @Query("UPDATE habits SET user_id = :userId WHERE user_id IS NULL")
     suspend fun claimAnonymousHabits(userId: String)
+
+    @Query("DELETE FROM habits")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -71,8 +77,14 @@ interface DailyLogDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(logs: List<HabitDailyLogEntity>)
 
+    @Query("SELECT * FROM habit_daily_logs WHERE log_date = :logDate")
+    suspend fun getLogsForDate(logDate: String): List<HabitDailyLogEntity>
+
     @Query("UPDATE habit_daily_logs SET user_id = :userId WHERE user_id IS NULL")
     suspend fun claimAnonymousLogs(userId: String)
+
+    @Query("DELETE FROM habit_daily_logs")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -109,6 +121,12 @@ interface TimerDao {
 
     @Query("UPDATE habit_timer_sessions SET user_id = :userId WHERE user_id IS NULL")
     suspend fun claimAnonymousSessions(userId: String)
+
+    @Query("DELETE FROM active_timer_state")
+    suspend fun deleteAllActiveTimers()
+
+    @Query("DELETE FROM habit_timer_sessions")
+    suspend fun deleteAllSessions()
 }
 
 @Dao
@@ -127,6 +145,9 @@ interface StreakFreezeDao {
 
     @Query("UPDATE streak_freeze_events SET user_id = :userId WHERE user_id IS NULL")
     suspend fun claimAnonymousFreezes(userId: String)
+
+    @Query("DELETE FROM streak_freeze_events")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -145,4 +166,7 @@ interface OutboxDao {
 
     @Query("SELECT COUNT(*) FROM sync_outbox")
     fun observePendingCount(): Flow<Int>
+
+    @Query("DELETE FROM sync_outbox")
+    suspend fun deleteAll()
 }

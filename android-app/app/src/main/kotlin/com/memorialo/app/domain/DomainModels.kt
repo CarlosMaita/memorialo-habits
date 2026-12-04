@@ -141,4 +141,5 @@ data class LocalAppState(
     val extraHabitCredits: Int,
     val weekEditUnlockedUntilMs: Long,
     val themeStyle: AppThemeStyle = AppThemeStyle.CLASSIC,
+    val onboardingCompleted: Boolean = false,
 )

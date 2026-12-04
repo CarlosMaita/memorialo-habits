@@ -120,6 +120,17 @@ class MemorialoApiClient(
         tokenStore.clear()
     }
 
+    suspend fun deleteAccount(): OkResponseDto {
+        val res: OkResponseDto = requestJson(
+            method = "DELETE",
+            path = "/api/v1/users/me",
+            rawBody = null,
+            authenticated = true,
+        )
+        tokenStore.clear()
+        return res
+    }
+
     private suspend inline fun <reified T> postJson(
         path: String,
         rawBody: String,
@@ -159,6 +170,7 @@ class MemorialoApiClient(
             "GET" -> builder.get()
             "POST" -> builder.post((rawBody ?: "{}").toRequestBody(mediaTypeJson))
             "PATCH" -> builder.patch((rawBody ?: "{}").toRequestBody(mediaTypeJson))
+            "DELETE" -> builder.delete()
         }
 
         val response = client.newCall(builder.build()).execute()

@@ -3,6 +3,7 @@ package com.memorialo.app.feature.home
 import android.app.Activity
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,18 +16,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -42,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.memorialo.app.AppContainer
@@ -52,6 +60,8 @@ import com.memorialo.app.domain.HabitDailyLog
 import com.memorialo.app.domain.IntensityType
 import com.memorialo.app.domain.MonetizationPolicy
 import com.memorialo.app.domain.RewardedActionType
+import com.memorialo.app.ui.components.MemorialoBrandMark
+import com.memorialo.app.ui.components.MemorialoIcons
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -86,27 +96,37 @@ fun HomeScreen(
     val logsForSelectedDay = remember(weekLogs, selectedDate) {
         weekLogs.filter { it.logDate == selectedDate }.associateBy { it.habitId }
     }
+    val activeDatesInWeek = remember(weekLogs) {
+        weekLogs.filter { it.loggedIntensity > 0 }.map { it.logDate }.toSet()
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(stringResource(R.string.home_title), fontWeight = FontWeight.Bold)
-                        val isLoggedIn = appState?.loggedInUserId != null
-                        val subtitleText = if (isLoggedIn) {
-                            appState?.loggedInEmail ?: stringResource(R.string.home_subtitle_synced)
-                        } else {
-                            "${stringResource(R.string.home_subtitle_offline)} · ${stringResource(R.string.auth_register_title)}"
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        MemorialoBrandMark(size = 26.dp)
+                        Column {
+                            Text(stringResource(R.string.home_title), style = MaterialTheme.typography.titleLarge)
+                            val isLoggedIn = appState?.loggedInUserId != null
+                            val subtitleText = if (isLoggedIn) {
+                                appState?.loggedInEmail ?: stringResource(R.string.home_subtitle_synced)
+                            } else {
+                                "${stringResource(R.string.home_subtitle_offline)} · ${stringResource(R.string.auth_register_title)}"
+                            }
+                            Text(
+                                text = subtitleText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isLoggedIn) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                modifier = Modifier.clickable {
+                                    if (isLoggedIn) onOpenSettings() else onOpenRegister()
+                                },
+                            )
                         }
-                        Text(
-                            text = subtitleText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (isLoggedIn) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.clickable {
-                                if (isLoggedIn) onOpenSettings() else onOpenRegister()
-                            },
-                        )
                     }
                 },
                 actions = {
@@ -114,20 +134,46 @@ fun HomeScreen(
                         MonetizationPolicy.isProActive(it, container.timeProvider.nowEpochMs())
                     } == true
                     if (!isPro) {
-                        TextButton(onClick = onOpenPaywall) {
-                            Text(stringResource(R.string.action_pro), fontWeight = FontWeight.Bold)
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier
+                                .padding(end = 4.dp)
+                                .clickable(onClick = onOpenPaywall),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Icon(
+                                    imageVector = MemorialoIcons.Sparkles,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.action_pro),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                            }
                         }
                     }
-                    TextButton(onClick = onOpenSettings) {
-                        Text(stringResource(R.string.action_settings))
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            imageVector = MemorialoIcons.Settings,
+                            contentDescription = stringResource(R.string.action_settings),
+                        )
                     }
                 },
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
+            ExtendedFloatingActionButton(
                 onClick = {
-                    val state = appState ?: return@FloatingActionButton
+                    val state = appState ?: return@ExtendedFloatingActionButton
                     val decision = MonetizationPolicy.evaluateCreateHabit(
                         habits.size,
                         state,
@@ -142,15 +188,21 @@ fun HomeScreen(
                         AccessDecision.RequiresProSubscription -> onOpenPaywall()
                     }
                 },
+                icon = {
+                    Icon(
+                        imageVector = MemorialoIcons.Add,
+                        contentDescription = null,
+                    )
+                },
+                text = {
+                    Text(
+                        text = stringResource(R.string.action_new_habit),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-            ) {
-                Text(
-                    text = "+ ${stringResource(R.string.action_new_habit)}",
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
+            )
         },
     ) { padding ->
         Column(
@@ -168,17 +220,18 @@ fun HomeScreen(
             ) {
                 weekDates.forEach { date ->
                     val isSelected = date == selectedDate
+                    val hasActivity = date in activeDatesInWeek
                     val bg = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
                     val fg = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .background(bg)
                             .border(
                                 width = 1.dp,
                                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(12.dp),
                             )
                             .clickable {
                                 val state = appState
@@ -219,6 +272,19 @@ fun HomeScreen(
                             fontWeight = FontWeight.Bold,
                             color = fg,
                         )
+                        Spacer(Modifier.height(3.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    when {
+                                        hasActivity && isSelected -> MaterialTheme.colorScheme.onPrimary
+                                        hasActivity -> MaterialTheme.colorScheme.primary
+                                        else -> MaterialTheme.colorScheme.surface.copy(alpha = 0f)
+                                    },
+                                ),
+                        )
                     }
                 }
             }
@@ -228,18 +294,41 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = stringResource(R.string.home_empty_title),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(R.string.home_empty_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    Card(
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            MemorialoBrandMark(size = 44.dp)
+                            Spacer(Modifier.height(14.dp))
+                            Text(
+                                text = stringResource(R.string.home_empty_title),
+                                style = MaterialTheme.typography.headlineSmall,
+                                textAlign = TextAlign.Center,
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = stringResource(R.string.home_empty_body),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                            Spacer(Modifier.height(16.dp))
+                            Button(onClick = onCreateHabit) {
+                                Icon(
+                                    imageVector = MemorialoIcons.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.action_new_habit))
+                            }
+                        }
                     }
                 }
             } else {
@@ -255,7 +344,7 @@ fun HomeScreen(
                             onCardClick = { onOpenHabitDetail(habit.id, selectedDate.toString()) },
                         )
                     }
-                    item { Spacer(Modifier.height(80.dp)) }
+                    item { Spacer(Modifier.height(88.dp)) }
                 }
             }
         }
@@ -345,21 +434,25 @@ private fun HabitHomeCard(
     )
     val isComplete = logged >= habit.targetIntensity
     val isTime = habit.intensityType == IntensityType.TIME
-    val rawLabel = if (isTime) {
+    val progressLabel = if (isTime) {
         val loggedMin = logged / 60
         val targetMin = (habit.targetIntensity / 60).coerceAtLeast(1)
         "$loggedMin / $targetMin min"
     } else {
         "$logged / ${habit.targetIntensity} ${habit.intensityUnit}"
     }
-    val progressLabel = if (isComplete) "✓ $rawLabel" else rawLabel
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onCardClick),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isComplete) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -367,22 +460,37 @@ private fun HabitHomeCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = habit.desire.uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                )
-                if (habit.reminderEnabled && habit.reminderHour != null && habit.reminderMinute != null) {
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                ) {
                     Text(
-                        text = String.format(Locale.US, "⏰ %02d:%02d", habit.reminderHour, habit.reminderMinute),
+                        text = habit.desire.uppercase(),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                     )
                 }
+                if (habit.reminderEnabled && habit.reminderHour != null && habit.reminderMinute != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            imageVector = MemorialoIcons.Alarm,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(13.dp),
+                        )
+                        Text(
+                            text = String.format(Locale.US, "%02d:%02d", habit.reminderHour, habit.reminderMinute),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -391,17 +499,30 @@ private fun HabitHomeCard(
                 Text(
                     text = habit.title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
                 )
-                Text(
-                    text = progressLabel,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Spacer(Modifier.width(8.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (isComplete) {
+                        Icon(
+                            imageVector = MemorialoIcons.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    Text(
+                        text = progressLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isComplete) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier
@@ -411,7 +532,7 @@ private fun HabitHomeCard(
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -422,12 +543,23 @@ private fun HabitHomeCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(
-                    text = stringResource(R.string.streak_label, habit.currentStreak),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = MemorialoIcons.Flame,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(15.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.streak_label, habit.currentStreak),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
         }
     }

@@ -135,6 +135,37 @@
     <string name="settings_account">Conta e Sincronização</string>
     <string name="settings_sync_now">Sincronizar Agora</string>
     <string name="settings_logout">Sair</string>
+    <string name="settings_delete_account">Excluir Conta</string>
+    <string name="delete_account_confirm_title">Excluir sua conta permanentemente?</string>
+    <string name="delete_account_confirm_body">Isso apagará permanentemente sua conta, hábitos, registros e histórico na nuvem. Esta ação não pode ser desfeita.</string>
+    <string name="delete_account_confirm_cta">Excluir para sempre</string>
+    <string name="delete_account_error">Não foi possível excluir a conta: %1$s</string>
+    <string name="settings_replay_onboarding">Ver Guia de Boas-vindas</string>
     <string name="sync_success">Sincronizado com sucesso no servidor</string>
     <string name="sync_error">Não foi possível sincronizar: %1$s</string>
+
+    <!-- Widget Tela Inicial -->
+    <string name="widget_description">Acompanhe seus hábitos diários e ofensivas na tela inicial</string>
+    <string name="widget_empty">Toque para criar seu primeiro hábito de 21 dias</string>
+
+    <!-- Onboarding Guiado 30s -->
+    <string name="onboarding_skip">Pular</string>
+    <string name="onboarding_continue">Continuar</string>
+    <string name="onboarding_back">Voltar</string>
+    <string name="onboarding_pillar_21d">21 Dias</string>
+    <string name="onboarding_step1_title">Transforme desejo em ação diária</string>
+    <string name="onboarding_step1_subtitle">Cada hábito conecta seu propósito, intensidade real e um mapa de 21 dias estilo GitHub. Escolha seu estilo.</string>
+    <string name="onboarding_step2_title">Seu primeiro hábito em 10 segundos</string>
+    <string name="onboarding_step2_subtitle">Toque em um modelo ou escreva seu Desejo e Hábito.</string>
+    <string name="onboarding_step3_title">Tudo pronto para começar</string>
+    <string name="onboarding_step3_subtitle">Ative um alarme diário opcional para não perder o dia 1.</string>
+    <string name="onboarding_finish_cta">Criar meu primeiro hábito</string>
+    <string name="onboarding_preset_1_desire">Tornar-me Sr. Developer</string>
+    <string name="onboarding_preset_1_habit">Estudar programação</string>
+    <string name="onboarding_preset_2_desire">Ter mais energia e saúde</string>
+    <string name="onboarding_preset_2_habit">Treinar / Exercitar-se</string>
+    <string name="onboarding_preset_3_desire">Aprender todos os dias</string>
+    <string name="onboarding_preset_3_habit">Ler um livro</string>
+    <string name="onboarding_preset_4_desire">Falar inglês fluente</string>
+    <string name="onboarding_preset_4_habit">Praticar inglês</string>
 </resources>

@@ -4,9 +4,14 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -21,6 +26,7 @@ import com.memorialo.app.feature.habit_detail.HabitDetailScreen
 import com.memorialo.app.feature.habit_editor.HabitEditorScreen
 import com.memorialo.app.feature.home.HomeScreen
 import com.memorialo.app.feature.monetization.PaywallScreen
+import com.memorialo.app.feature.onboarding.OnboardingScreen
 import com.memorialo.app.feature.settings.SettingsScreen
 import com.memorialo.app.feature.stats.HabitStatsScreen
 import com.memorialo.app.feature.timer.TimerScreen
@@ -37,8 +43,21 @@ class MainActivity : AppCompatActivity() {
         val openHabitId = intent?.getStringExtra(EXTRA_OPEN_HABIT_ID)
         setContent {
             val appState by container.repository.observeAppState().collectAsStateWithLifecycle(initialValue = null)
-            MemorialoTheme(themeStyle = appState?.themeStyle ?: AppThemeStyle.CLASSIC) {
-                MemorialoNavHost(container, initialHabitId = openHabitId)
+            val state = appState
+            MemorialoTheme(themeStyle = state?.themeStyle ?: AppThemeStyle.CLASSIC) {
+                if (state == null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.background),
+                    )
+                } else {
+                    MemorialoNavHost(
+                        container = container,
+                        startDestination = if (state.onboardingCompleted) "home" else "onboarding",
+                        initialHabitId = openHabitId,
+                    )
+                }
             }
         }
     }
@@ -50,7 +69,11 @@ class MainActivity : AppCompatActivity() {
 }
 
 @Composable
-private fun MemorialoNavHost(container: AppContainer, initialHabitId: String? = null) {
+private fun MemorialoNavHost(
+    container: AppContainer,
+    startDestination: String,
+    initialHabitId: String? = null,
+) {
     val navController = rememberNavController()
 
     LaunchedEffect(initialHabitId) {
@@ -59,7 +82,17 @@ private fun MemorialoNavHost(container: AppContainer, initialHabitId: String? = 
         }
     }
 
-    NavHost(navController = navController, startDestination = "home") {
+    NavHost(navController = navController, startDestination = startDestination) {
+        composable("onboarding") {
+            OnboardingScreen(
+                container = container,
+                onFinished = {
+                    navController.navigate("home") {
+                        popUpTo("onboarding") { inclusive = true }
+                    }
+                },
+            )
+        }
         composable("home") {
             HomeScreen(
                 container = container,
@@ -144,6 +177,12 @@ private fun MemorialoNavHost(container: AppContainer, initialHabitId: String? = 
                 onOpenRegister = { navController.navigate("register") },
                 onOpenLogin = { navController.navigate("login") },
                 onOpenPaywall = { navController.navigate("paywall") },
+                onOpenOnboarding = { navController.navigate("onboarding") },
+                onAccountDeleted = {
+                    navController.navigate("onboarding") {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
                 onBack = { navController.popBackStack() },
             )
         }
