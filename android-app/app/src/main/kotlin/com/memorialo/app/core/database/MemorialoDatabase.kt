@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
@@ -15,7 +17,7 @@ import androidx.room.RoomDatabase
         StreakFreezeEventEntity::class,
         SyncOutboxEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class MemorialoDatabase : RoomDatabase() {
@@ -30,6 +32,14 @@ abstract class MemorialoDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: MemorialoDatabase? = null
 
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE habits ADD COLUMN reminder_enabled INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE habits ADD COLUMN reminder_hour INTEGER")
+                db.execSQL("ALTER TABLE habits ADD COLUMN reminder_minute INTEGER")
+            }
+        }
+
         fun getInstance(context: Context): MemorialoDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -37,6 +47,7 @@ abstract class MemorialoDatabase : RoomDatabase() {
                     MemorialoDatabase::class.java,
                     "memorialo.db",
                 )
+                    .addMigrations(MIGRATION_1_2)
                     .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                     .build()
                     .also { INSTANCE = it }

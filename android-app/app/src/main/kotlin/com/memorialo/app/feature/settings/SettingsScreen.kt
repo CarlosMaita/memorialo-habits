@@ -21,8 +21,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -42,9 +46,12 @@ fun SettingsScreen(
     onOpenPaywall: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val appState by container.repository.observeAppState().collectAsStateWithLifecycle(initialValue = null)
     val pendingSync by container.repository.observePendingSyncCount().collectAsStateWithLifecycle(initialValue = 0)
+    var syncFeedback by remember { mutableStateOf<String?>(null) }
+    var syncing by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -61,7 +68,7 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Card(colors = CardDefaults.cardColors(containerColor = MemorialoColors.SurfaceWhite)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.settings_language), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
@@ -79,7 +86,7 @@ fun SettingsScreen(
                 }
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = MemorialoColors.SurfaceWhite)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.settings_account), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(6.dp))
@@ -88,7 +95,7 @@ fun SettingsScreen(
                         Text(
                             text = stringResource(R.string.home_subtitle_offline),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MemorialoColors.InkSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -104,12 +111,34 @@ fun SettingsScreen(
                         Text(
                             text = "Pending outbox: $pendingSync",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MemorialoColors.InkSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
-                                onClick = { scope.launch { container.repository.syncNow() } },
+                                onClick = {
+                                    syncing = true
+                                    syncFeedback = null
+                                    scope.launch {
+                                        runCatching { container.repository.syncNow() }
+                                            .onSuccess { ok ->
+                                                syncing = false
+                                                syncFeedback = if (ok) {
+                                                    context.getString(R.string.sync_success)
+                                                } else {
+                                                    context.getString(R.string.detail_saved_offline)
+                                                }
+                                            }
+                                            .onFailure { err ->
+                                                syncing = false
+                                                syncFeedback = context.getString(
+                                                    R.string.sync_error,
+                                                    err.message ?: "error",
+                                                )
+                                            }
+                                    }
+                                },
+                                enabled = !syncing,
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Text(stringResource(R.string.settings_sync_now))
@@ -121,11 +150,19 @@ fun SettingsScreen(
                                 Text(stringResource(R.string.settings_logout))
                             }
                         }
+                        if (syncFeedback != null) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = syncFeedback!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                     }
                 }
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = MemorialoColors.SurfaceWhite)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.paywall_title), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))

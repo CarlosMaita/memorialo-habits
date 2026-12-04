@@ -73,19 +73,19 @@ fun HabitStatsScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Card(colors = CardDefaults.cardColors(containerColor = MemorialoColors.SurfaceWhite)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = stringResource(R.string.stats_total_invested, currentHabit.desire),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MemorialoColors.InkSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = totalDisplay,
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        color = MemorialoColors.ForestPrimary,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -122,7 +122,7 @@ fun HabitStatsScreen(
                 )
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = MemorialoColors.SurfaceWhite)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.stats_weekday_title), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
@@ -130,7 +130,7 @@ fun HabitStatsScreen(
                 }
             }
 
-            Card(colors = CardDefaults.cardColors(containerColor = MemorialoColors.SurfaceWhite)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.stats_weekly_trend), fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
@@ -149,12 +149,12 @@ private fun StatKpiCard(
 ) {
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MemorialoColors.SurfaceWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Text(text = value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
-            Text(text = label, style = MaterialTheme.typography.bodySmall, color = MemorialoColors.InkSecondary)
+            Text(text = label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

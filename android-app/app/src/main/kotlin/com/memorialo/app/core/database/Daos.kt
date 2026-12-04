@@ -35,6 +35,9 @@ interface HabitDao {
     @Query("SELECT * FROM habits WHERE deleted_at_ms IS NULL")
     suspend fun getAllNonDeleted(): List<HabitEntity>
 
+    @Query("SELECT * FROM habits WHERE deleted_at_ms IS NULL AND is_archived = 0 AND reminder_enabled = 1")
+    suspend fun getHabitsWithReminders(): List<HabitEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(habit: HabitEntity)
 

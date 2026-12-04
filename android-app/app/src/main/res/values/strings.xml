@@ -47,9 +47,30 @@
     <string name="timer_channel_name">Habit Stopwatch</string>
     <string name="timer_running_title">Focusing on: %1$s</string>
     <string name="timer_paused_title">Paused: %1$s</string>
+    <string name="timer_play">Play</string>
     <string name="timer_pause">Pause</string>
     <string name="timer_resume">Resume</string>
     <string name="timer_finish_save">Save Session</string>
+    <string name="timer_manual_title">Add manual time</string>
+    <string name="timer_manual_hours">Hours</string>
+    <string name="timer_manual_minutes">Minutes</string>
+    <string name="timer_manual_save">Save manual time</string>
+
+    <!-- Habit Detail & Daily Achievement -->
+    <string name="detail_daily_achievement_title">Today\'s Achievement</string>
+    <string name="detail_daily_achievement_date_title">Achievement (%1$s)</string>
+    <string name="detail_save_log">Save achievement</string>
+    <string name="detail_saved_synced">Saved and synced to server</string>
+    <string name="detail_saved_offline">Saved locally (create an account or connect internet to sync)</string>
+    <string name="detail_timer_logged">Stopwatch today: %1$d min</string>
+
+    <!-- Habit Reminders -->
+    <string name="reminder_section_title">5. Reminder (Optional)</string>
+    <string name="reminder_card_title">Reminder</string>
+    <string name="reminder_toggle_label">Daily push notification</string>
+    <string name="reminder_time_label">Reminder time: %1$s</string>
+    <string name="reminder_channel_name">Habit Reminders</string>
+    <string name="reminder_notification_body">Remember your desire: %1$s</string>
 
     <!-- Stats -->
     <string name="stats_title">Habit Statistics</string>
@@ -97,4 +118,6 @@
     <string name="settings_account">Cloud Sync Account</string>
     <string name="settings_sync_now">Sync Now</string>
     <string name="settings_logout">Sign Out</string>
+    <string name="sync_success">Synced with server successfully</string>
+    <string name="sync_error">Could not sync with server: %1$s</string>
 </resources>

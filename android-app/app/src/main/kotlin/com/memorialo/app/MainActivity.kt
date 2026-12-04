@@ -1,9 +1,11 @@
 package com.memorialo.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -22,29 +24,46 @@ import com.memorialo.app.feature.timer.TimerScreen
 import com.memorialo.app.ui.theme.MemorialoTheme
 
 class MainActivity : AppCompatActivity() {
+    companion object {
+        const val EXTRA_OPEN_HABIT_ID = "extra_open_habit_id"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as MemorialoApp).container
+        val openHabitId = intent?.getStringExtra(EXTRA_OPEN_HABIT_ID)
         setContent {
             MemorialoTheme {
-                MemorialoNavHost(container)
+                MemorialoNavHost(container, initialHabitId = openHabitId)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
     }
 }
 
 @Composable
-private fun MemorialoNavHost(container: AppContainer) {
+private fun MemorialoNavHost(container: AppContainer, initialHabitId: String? = null) {
     val navController = rememberNavController()
+
+    LaunchedEffect(initialHabitId) {
+        if (!initialHabitId.isNullOrBlank()) {
+            navController.navigate("detail/$initialHabitId")
+        }
+    }
 
     NavHost(navController = navController, startDestination = "home") {
         composable("home") {
             HomeScreen(
                 container = container,
                 onCreateHabit = { navController.navigate("editor") },
-                onOpenHabitDetail = { habitId -> navController.navigate("detail/$habitId") },
-                onOpenHabitStats = { habitId -> navController.navigate("stats/$habitId") },
-                onOpenTimer = { habitId -> navController.navigate("timer/$habitId") },
+                onOpenHabitDetail = { habitId, dateIso ->
+                    navController.navigate("detail/$habitId?date=$dateIso")
+                },
+                onOpenRegister = { navController.navigate("register") },
                 onOpenSettings = { navController.navigate("settings") },
                 onOpenPaywall = { navController.navigate("paywall") },
             )
@@ -57,12 +76,21 @@ private fun MemorialoNavHost(container: AppContainer) {
             )
         }
         composable(
-            route = "detail/{habitId}",
-            arguments = listOf(navArgument("habitId") { type = NavType.StringType }),
+            route = "detail/{habitId}?date={date}",
+            arguments = listOf(
+                navArgument("habitId") { type = NavType.StringType },
+                navArgument("date") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                },
+            ),
         ) { backStack ->
             val habitId = backStack.arguments?.getString("habitId") ?: return@composable
+            val dateIso = backStack.arguments?.getString("date")
             HabitDetailScreen(
                 habitId = habitId,
+                selectedDateIso = dateIso,
                 container = container,
                 onOpenStats = { navController.navigate("stats/$habitId") },
                 onOpenTimer = { navController.navigate("timer/$habitId") },

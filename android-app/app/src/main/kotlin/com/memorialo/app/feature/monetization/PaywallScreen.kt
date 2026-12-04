@@ -63,13 +63,13 @@ fun PaywallScreen(
             Text(
                 text = stringResource(R.string.paywall_subtitle),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MemorialoColors.InkSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             // Annual Plan ($24.99 / yr - 30% OFF)
             Card(
-                colors = CardDefaults.cardColors(containerColor = MemorialoColors.SurfaceWhite),
-                border = BorderStroke(2.dp, MemorialoColors.ForestPrimary),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Row(
@@ -82,10 +82,10 @@ fun PaywallScreen(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
-                        Badge(containerColor = MemorialoColors.Heat1) {
+                        Badge(containerColor = MaterialTheme.colorScheme.primaryContainer) {
                             Text(
                                 text = stringResource(R.string.plan_yearly_badge),
-                                color = MemorialoColors.ForestPrimary,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontWeight = FontWeight.Bold,
                             )
                         }
@@ -108,7 +108,7 @@ fun PaywallScreen(
             }
 
             // Monthly Plan ($2.99 / mo)
-            Card(colors = CardDefaults.cardColors(containerColor = MemorialoColors.SurfaceWhite)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Text(
                         text = stringResource(R.string.plan_monthly),

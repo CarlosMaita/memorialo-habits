@@ -47,9 +47,30 @@
     <string name="timer_channel_name">Cronômetro de Hábitos</string>
     <string name="timer_running_title">Foco ativo: %1$s</string>
     <string name="timer_paused_title">Pausado: %1$s</string>
+    <string name="timer_play">Play</string>
     <string name="timer_pause">Pausar</string>
     <string name="timer_resume">Retomar</string>
     <string name="timer_finish_save">Salvar Sessão</string>
+    <string name="timer_manual_title">Registrar tempo manual</string>
+    <string name="timer_manual_hours">Horas</string>
+    <string name="timer_manual_minutes">Minutos</string>
+    <string name="timer_manual_save">Salvar tempo manual</string>
+
+    <!-- Detalhe do Hábito e Conquista Diária -->
+    <string name="detail_daily_achievement_title">Conquista do dia</string>
+    <string name="detail_daily_achievement_date_title">Conquista (%1$s)</string>
+    <string name="detail_save_log">Salvar conquista</string>
+    <string name="detail_saved_synced">Salvo e sincronizado no servidor</string>
+    <string name="detail_saved_offline">Salvo localmente (crie sua conta ou conecte à internet para sincronizar)</string>
+    <string name="detail_timer_logged">Cronômetro hoje: %1$d min</string>
+
+    <!-- Lembretes -->
+    <string name="reminder_section_title">5. Lembrete (Opcional)</string>
+    <string name="reminder_card_title">Lembrete</string>
+    <string name="reminder_toggle_label">Notificação push diária</string>
+    <string name="reminder_time_label">Horário do lembrete: %1$s</string>
+    <string name="reminder_channel_name">Lembretes de Hábitos</string>
+    <string name="reminder_notification_body">Lembre-se do seu desejo: %1$s</string>
 
     <!-- Estatísticas -->
     <string name="stats_title">Estatísticas do Hábito</string>
@@ -97,4 +118,6 @@
     <string name="settings_account">Conta e Sincronização</string>
     <string name="settings_sync_now">Sincronizar Agora</string>
     <string name="settings_logout">Sair</string>
+    <string name="sync_success">Sincronizado com sucesso no servidor</string>
+    <string name="sync_error">Não foi possível sincronizar: %1$s</string>
 </resources>

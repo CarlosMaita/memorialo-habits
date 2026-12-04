@@ -40,8 +40,11 @@ import com.memorialo.app.domain.MonetizationPolicy
 import com.memorialo.app.domain.RewardedActionType
 import com.memorialo.app.domain.TimerEngine
 import com.memorialo.app.domain.UnlockSource
+import com.memorialo.app.feature.notifications.HabitReminderScheduler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -110,6 +113,9 @@ class HabitRepository(
         frequencyType: FrequencyType,
         frequencyValue: Int,
         consumeExtraCreditIfNeeded: Boolean = false,
+        reminderEnabled: Boolean = false,
+        reminderHour: Int? = null,
+        reminderMinute: Int? = null,
     ): Habit {
         val state = ensureAppState()
         val nowMs = timeProvider.nowEpochMs()
@@ -127,6 +133,9 @@ class HabitRepository(
             frequencyType = frequencyType.name,
             frequencyValue = frequencyValue,
             startedOn = today.toString(),
+            reminderEnabled = if (reminderEnabled && reminderHour != null && reminderMinute != null) 1 else 0,
+            reminderHour = if (reminderEnabled) reminderHour else null,
+            reminderMinute = if (reminderEnabled) reminderMinute else null,
             clientUpdatedAtMs = nowMs,
         )
 
@@ -165,8 +174,71 @@ class HabitRepository(
                 ),
             )
         }
-        enqueueBackgroundSync()
-        return entity.toDomain()
+        val domainHabit = entity.toDomain()
+        if (domainHabit.reminderEnabled) {
+            HabitReminderScheduler.schedule(context, domainHabit)
+        }
+        triggerImmediateSyncIfLoggedIn()
+        return domainHabit
+    }
+
+    suspend fun updateHabitReminder(
+        habitId: String,
+        enabled: Boolean,
+        hour: Int?,
+        minute: Int?,
+    ) {
+        val existing = habitDao.getById(habitId) ?: return
+        val nowMs = timeProvider.nowEpochMs()
+        val updated = existing.copy(
+            reminderEnabled = if (enabled && hour != null && minute != null) 1 else 0,
+            reminderHour = hour ?: existing.reminderHour,
+            reminderMinute = minute ?: existing.reminderMinute,
+            clientUpdatedAtMs = nowMs,
+        )
+        habitDao.upsert(updated)
+        val domainHabit = updated.toDomain()
+        if (domainHabit.reminderEnabled) {
+            HabitReminderScheduler.schedule(context, domainHabit)
+        } else {
+            HabitReminderScheduler.cancel(context, habitId)
+        }
+    }
+
+    suspend fun setDailyAchievement(
+        habitId: String,
+        logDate: LocalDate,
+        totalIntensity: Int,
+        unlockSource: UnlockSource = UnlockSource.LIVE,
+        notes: String? = null,
+    ): Boolean {
+        val existingLog = dailyLogDao.getLog(habitId, logDate.toString())
+        val timerSeconds = existingLog?.timerIntensitySeconds ?: 0
+        val manualIntensity = (totalIntensity - timerSeconds).coerceAtLeast(0)
+        return logDailyIntensity(
+            habitId = habitId,
+            logDate = logDate,
+            manualIntensity = manualIntensity,
+            unlockSource = unlockSource,
+            notes = notes,
+        )
+    }
+
+    suspend fun addManualIntensity(
+        habitId: String,
+        logDate: LocalDate,
+        deltaIntensity: Int,
+        unlockSource: UnlockSource = UnlockSource.LIVE,
+    ): Boolean {
+        if (deltaIntensity <= 0) return false
+        val existingLog = dailyLogDao.getLog(habitId, logDate.toString())
+        val updatedManual = (existingLog?.manualIntensity ?: 0) + deltaIntensity
+        return logDailyIntensity(
+            habitId = habitId,
+            logDate = logDate,
+            manualIntensity = updatedManual,
+            unlockSource = unlockSource,
+        )
     }
 
     suspend fun logDailyIntensity(
@@ -175,10 +247,10 @@ class HabitRepository(
         manualIntensity: Int,
         unlockSource: UnlockSource = UnlockSource.LIVE,
         notes: String? = null,
-    ) {
+    ): Boolean {
         val state = ensureAppState()
         val nowMs = timeProvider.nowEpochMs()
-        val habit = habitDao.getById(habitId) ?: return
+        val habit = habitDao.getById(habitId) ?: return false
         val existingLog = dailyLogDao.getLog(habitId, logDate.toString())
         val freeze = freezeDao.getFreeze(habitId, logDate.toString())
 
@@ -229,7 +301,7 @@ class HabitRepository(
                 ),
             )
         }
-        enqueueBackgroundSync()
+        return triggerImmediateSyncIfLoggedIn()
     }
 
     suspend fun startOrResumeTimer(habitId: String) {
@@ -355,7 +427,7 @@ class HabitRepository(
                 ),
             )
         }
-        enqueueBackgroundSync()
+        triggerImmediateSyncIfLoggedIn()
         return durationSeconds
     }
 
@@ -440,7 +512,7 @@ class HabitRepository(
                 ),
             )
         }
-        enqueueBackgroundSync()
+        triggerImmediateSyncIfLoggedIn()
     }
 
     suspend fun grantRewardedAdUnlock(actionType: RewardedActionType) {
@@ -521,7 +593,7 @@ class HabitRepository(
             proUntilMs = response.user.proExpiresAt?.let { Instant.parse(it).toEpochMilli() },
             freezesRemaining = response.user.proMonthlyFreezesRemaining,
         )
-        enqueueBackgroundSync()
+        triggerImmediateSyncIfLoggedIn()
         return response
     }
 
@@ -546,7 +618,7 @@ class HabitRepository(
             proUntilMs = response.user.proExpiresAt?.let { Instant.parse(it).toEpochMilli() },
             freezesRemaining = response.user.proMonthlyFreezesRemaining,
         )
-        enqueueBackgroundSync()
+        triggerImmediateSyncIfLoggedIn()
         return response
     }
 
@@ -611,8 +683,10 @@ class HabitRepository(
             val pullRes = apiClient.pullSync(sinceVersion = cursor, limit = 250)
             db.withTransaction {
                 if (pullRes.changes.habits.isNotEmpty()) {
+                    val localById = habitDao.getAllNonDeleted().associateBy { it.id }
                     habitDao.upsertAll(
                         pullRes.changes.habits.map { h ->
+                            val existingLocal = localById[h.id]
                             HabitEntity(
                                 id = h.id,
                                 userId = h.userId,
@@ -631,6 +705,9 @@ class HabitRepository(
                                 bestStreak = h.bestStreak,
                                 colorHex = h.colorHex,
                                 isArchived = if (h.isArchived) 1 else 0,
+                                reminderEnabled = existingLocal?.reminderEnabled ?: 0,
+                                reminderHour = existingLocal?.reminderHour,
+                                reminderMinute = existingLocal?.reminderMinute,
                                 clientUpdatedAtMs = Instant.parse(h.clientUpdatedAt).toEpochMilli(),
                                 serverVersion = h.serverVersion,
                                 deletedAtMs = h.deletedAt?.let { Instant.parse(it).toEpochMilli() },
@@ -764,6 +841,15 @@ class HabitRepository(
                 clientUpdatedAtMs = nowMs,
             ),
         )
+    }
+
+    private suspend fun triggerImmediateSyncIfLoggedIn(): Boolean {
+        enqueueBackgroundSync()
+        val state = appStateDao.getState() ?: return false
+        if (state.loggedInUserId == null) return false
+        return withContext(Dispatchers.IO) {
+            runCatching { syncNow() }.getOrDefault(false)
+        }
     }
 
     fun enqueueBackgroundSync() {

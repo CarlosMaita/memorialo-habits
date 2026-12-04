@@ -2,6 +2,7 @@ package com.memorialo.app.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ fun Consolidation21DaysGrid(
     modifier: Modifier = Modifier,
 ) {
     val logByDate = logs.associateBy { it.logDate }
+    val isDark = isSystemInDarkTheme()
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
@@ -61,7 +63,7 @@ fun Consolidation21DaysGrid(
                 val date = startedOn.plusDays(idx.toLong())
                 val log = logByDate[date]
                 val isFrozen = log?.status == DailyLogStatus.FROZEN
-                val fill = MemorialoColors.colorForLevel(log?.intensityLevel ?: 0, isFrozen)
+                val fill = MemorialoColors.colorForLevel(log?.intensityLevel ?: 0, isFrozen, isDark)
 
                 drawRoundRect(
                     color = fill,
@@ -92,6 +94,7 @@ fun GitHubYearHeatmap(
     modifier: Modifier = Modifier,
 ) {
     val logByDate = logs.associateBy { it.logDate }
+    val isDark = isSystemInDarkTheme()
     val endDate = today
     val startDate = endDate.minusWeeks(51).with(java.time.DayOfWeek.MONDAY)
     val totalDays = java.time.temporal.ChronoUnit.DAYS.between(startDate, endDate).toInt() + 1
@@ -125,7 +128,7 @@ fun GitHubYearHeatmap(
 
                     val log = logByDate[date]
                     val isFrozen = log?.status == DailyLogStatus.FROZEN
-                    val fill = MemorialoColors.colorForLevel(log?.intensityLevel ?: 0, isFrozen)
+                    val fill = MemorialoColors.colorForLevel(log?.intensityLevel ?: 0, isFrozen, isDark)
                     val x = w * (cellPx + gapPx)
                     val y = d * (cellPx + gapPx)
 
@@ -192,7 +195,7 @@ fun WeekdayBarChart(
                         java.util.Locale.getDefault(),
                     ).take(3),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MemorialoColors.InkSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -248,7 +251,7 @@ fun WeeklyTrendChart(
                     text = bar.weekLabel,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Medium,
-                    color = MemorialoColors.InkSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

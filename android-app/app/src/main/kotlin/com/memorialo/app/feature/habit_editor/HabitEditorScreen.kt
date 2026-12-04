@@ -1,5 +1,11 @@
 package com.memorialo.app.feature.habit_editor
 
+import android.Manifest
+import android.app.TimePickerDialog
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,8 +21,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -27,16 +35,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.memorialo.app.AppContainer
 import com.memorialo.app.R
 import com.memorialo.app.domain.FrequencyType
 import com.memorialo.app.domain.IntensityType
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,6 +57,7 @@ fun HabitEditorScreen(
     onSaved: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var desire by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
@@ -54,7 +67,18 @@ fun HabitEditorScreen(
     var frequencyType by remember { mutableStateOf(FrequencyType.DAILY) }
     var weekdayMask by remember { mutableIntStateOf(127) }
     var timesPerWeek by remember { mutableIntStateOf(5) }
+    var reminderEnabled by remember { mutableStateOf(false) }
+    var reminderHour by remember { mutableIntStateOf(8) }
+    var reminderMinute by remember { mutableIntStateOf(0) }
     var saving by remember { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            reminderEnabled = true
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -188,6 +212,51 @@ fun HabitEditorScreen(
                 }
             }
 
+            Text(stringResource(R.string.reminder_section_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.reminder_toggle_label), style = MaterialTheme.typography.bodyMedium)
+                Switch(
+                    checked = reminderEnabled,
+                    onCheckedChange = { checked ->
+                        if (checked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            val granted = ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.POST_NOTIFICATIONS,
+                            ) == PackageManager.PERMISSION_GRANTED
+                            if (!granted) {
+                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                return@Switch
+                            }
+                        }
+                        reminderEnabled = checked
+                    },
+                )
+            }
+            if (reminderEnabled) {
+                val formattedTime = String.format(Locale.US, "%02d:%02d", reminderHour, reminderMinute)
+                OutlinedButton(
+                    onClick = {
+                        TimePickerDialog(
+                            context,
+                            { _, h, m ->
+                                reminderHour = h
+                                reminderMinute = m
+                            },
+                            reminderHour,
+                            reminderMinute,
+                            true,
+                        ).show()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.reminder_time_label, formattedTime))
+                }
+            }
+
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = {
@@ -212,6 +281,9 @@ fun HabitEditorScreen(
                             frequencyType = frequencyType,
                             frequencyValue = freqValue,
                             consumeExtraCreditIfNeeded = activeCount >= 2,
+                            reminderEnabled = reminderEnabled,
+                            reminderHour = if (reminderEnabled) reminderHour else null,
+                            reminderMinute = if (reminderEnabled) reminderMinute else null,
                         )
                         saving = false
                         onSaved()

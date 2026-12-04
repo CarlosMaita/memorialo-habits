@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.memorialo.app.AppContainer
 import com.memorialo.app.R
 import com.memorialo.app.core.i18n.SupportedLocale
@@ -49,12 +51,17 @@ fun RegisterScreen(
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val appState by container.repository.observeAppState().collectAsStateWithLifecycle(initialValue = null)
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var displayName by remember { mutableStateOf("") }
-    var chosenLocale by remember { mutableStateOf<SupportedLocale?>(null) }
+    var chosenLocale by remember { mutableStateOf<SupportedLocale?>(SupportedLocale.fromSystemLocale()) }
     var loading by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(appState?.preferredLocale) {
+        appState?.preferredLocale?.let { chosenLocale = it }
+    }
 
     Scaffold(
         topBar = {

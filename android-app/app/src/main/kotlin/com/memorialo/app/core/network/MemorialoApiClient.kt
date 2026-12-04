@@ -5,6 +5,8 @@ import com.memorialo.app.core.datastore.TokenStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -176,7 +178,12 @@ class MemorialoApiClient(
 
             val bodyString = resp.body?.string().orEmpty()
             if (!resp.isSuccessful) {
-                throw ApiException(resp.code, bodyString.ifBlank { "HTTP ${resp.code}" })
+                val cleanMessage = runCatching {
+                    val obj = json.parseToJsonElement(bodyString).jsonObject
+                    obj["message"]?.jsonPrimitive?.content
+                        ?: obj["error"]?.jsonPrimitive?.content
+                }.getOrNull()
+                throw ApiException(resp.code, cleanMessage?.takeIf { it.isNotBlank() } ?: bodyString.ifBlank { "HTTP ${resp.code}" })
             }
             bodyString
         }
