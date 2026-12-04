@@ -348,4 +348,16 @@ export async function registerAuthRoutes(app: FastifyInstance, deps: AuthModuleD
       preferredLocale: updated.preferredLocale as SupportedLocale,
     });
   });
+
+  app.delete("/api/v1/users/me", { preHandler: [requireAuth] }, async (request, reply) => {
+    const deleted = await db
+      .delete(users)
+      .where(eq(users.id, request.authUser!.sub))
+      .returning({ id: users.id });
+
+    if (deleted.length === 0) {
+      return reply.status(404).send({ error: "USER_NOT_FOUND" });
+    }
+    return reply.status(200).send({ ok: true });
+  });
 }
