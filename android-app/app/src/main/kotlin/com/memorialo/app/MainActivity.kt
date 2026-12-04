@@ -6,11 +6,14 @@ import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.memorialo.app.domain.AppThemeStyle
 import com.memorialo.app.feature.auth.ForgotPasswordScreen
 import com.memorialo.app.feature.auth.LoginScreen
 import com.memorialo.app.feature.auth.RegisterScreen
@@ -33,7 +36,8 @@ class MainActivity : AppCompatActivity() {
         val container = (application as MemorialoApp).container
         val openHabitId = intent?.getStringExtra(EXTRA_OPEN_HABIT_ID)
         setContent {
-            MemorialoTheme {
+            val appState by container.repository.observeAppState().collectAsStateWithLifecycle(initialValue = null)
+            MemorialoTheme(themeStyle = appState?.themeStyle ?: AppThemeStyle.CLASSIC) {
                 MemorialoNavHost(container, initialHabitId = openHabitId)
             }
         }
@@ -76,6 +80,18 @@ private fun MemorialoNavHost(container: AppContainer, initialHabitId: String? = 
             )
         }
         composable(
+            route = "editor/{habitId}",
+            arguments = listOf(navArgument("habitId") { type = NavType.StringType }),
+        ) { backStack ->
+            val habitId = backStack.arguments?.getString("habitId") ?: return@composable
+            HabitEditorScreen(
+                container = container,
+                editHabitId = habitId,
+                onSaved = { navController.popBackStack() },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(
             route = "detail/{habitId}?date={date}",
             arguments = listOf(
                 navArgument("habitId") { type = NavType.StringType },
@@ -92,6 +108,8 @@ private fun MemorialoNavHost(container: AppContainer, initialHabitId: String? = 
                 habitId = habitId,
                 selectedDateIso = dateIso,
                 container = container,
+                onEditHabit = { navController.navigate("editor/$habitId") },
+                onArchived = { navController.popBackStack() },
                 onOpenStats = { navController.navigate("stats/$habitId") },
                 onOpenTimer = { navController.navigate("timer/$habitId") },
                 onOpenPaywall = { navController.navigate("paywall") },

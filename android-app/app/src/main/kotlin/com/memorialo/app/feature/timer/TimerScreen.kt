@@ -1,5 +1,7 @@
 package com.memorialo.app.feature.timer
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,7 +37,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -57,6 +61,7 @@ fun TimerScreen(
     onSavedAndExit: () -> Unit,
 ) {
     val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val today = remember { container.timeProvider.todayLocalDate() }
     val habit by container.repository.observeHabit(habitId).collectAsStateWithLifecycle(initialValue = null)
@@ -86,7 +91,12 @@ fun TimerScreen(
 
     val currentHabit = habit
     val targetSec = currentHabit?.targetIntensity?.coerceAtLeast(1) ?: 3600
-    val progress = (displaySeconds.toFloat() / targetSec.toFloat()).coerceIn(0f, 1f)
+    val targetProgress = (displaySeconds.toFloat() / targetSec.toFloat()).coerceIn(0f, 1f)
+    val progress by animateFloatAsState(
+        targetValue = targetProgress,
+        animationSpec = tween(durationMillis = 300),
+        label = "timerRingProgress",
+    )
     val hasSessionForHabit = timerSnap?.habitId == habitId
     val isRunning = hasSessionForHabit && timerSnap?.status == ActiveTimerStatus.RUNNING
     val isPaused = hasSessionForHabit && timerSnap?.status == ActiveTimerStatus.PAUSED
@@ -142,6 +152,7 @@ fun TimerScreen(
             ) {
                 OutlinedButton(
                     onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         if (isRunning) {
                             HabitTimerForegroundService.pause(context, habitId)
                         } else {
@@ -164,6 +175,7 @@ fun TimerScreen(
 
                 Button(
                     onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         HabitTimerForegroundService.finishAndSave(context, habitId)
                         scope.launch {
                             delay(200L)

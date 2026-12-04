@@ -29,6 +29,7 @@ import com.memorialo.app.core.network.SyncPushRequestDto
 import com.memorialo.app.core.time.TimeProvider
 import com.memorialo.app.domain.ActiveTimerSnapshot
 import com.memorialo.app.domain.ActiveTimerStatus
+import com.memorialo.app.domain.AppThemeStyle
 import com.memorialo.app.domain.DailyLogStatus
 import com.memorialo.app.domain.FrequencyType
 import com.memorialo.app.domain.Habit
@@ -86,6 +87,9 @@ class HabitRepository(
 
     fun observeActiveHabits(): Flow<List<Habit>> =
         habitDao.observeActiveHabits().map { list -> list.map { it.toDomain() } }
+
+    fun observeArchivedHabits(): Flow<List<Habit>> =
+        habitDao.observeArchivedHabits().map { list -> list.map { it.toDomain() } }
 
     fun observeHabit(habitId: String): Flow<Habit?> =
         habitDao.observeById(habitId).map { it?.toDomain() }
@@ -198,11 +202,132 @@ class HabitRepository(
         )
         habitDao.upsert(updated)
         val domainHabit = updated.toDomain()
-        if (domainHabit.reminderEnabled) {
+        if (domainHabit.reminderEnabled && !domainHabit.isArchived) {
             HabitReminderScheduler.schedule(context, domainHabit)
         } else {
             HabitReminderScheduler.cancel(context, habitId)
         }
+    }
+
+    suspend fun updateHabit(
+        habitId: String,
+        desire: String,
+        title: String,
+        intensityType: IntensityType,
+        targetIntensity: Int,
+        intensityUnit: String,
+        frequencyType: FrequencyType,
+        frequencyValue: Int,
+        reminderEnabled: Boolean,
+        reminderHour: Int?,
+        reminderMinute: Int?,
+    ): Habit? {
+        val existing = habitDao.getById(habitId) ?: return null
+        val nowMs = timeProvider.nowEpochMs()
+        val updated = existing.copy(
+            desire = desire.trim(),
+            title = title.trim(),
+            intensityType = intensityType.name,
+            targetIntensity = targetIntensity,
+            intensityUnit = intensityUnit.trim(),
+            frequencyType = frequencyType.name,
+            frequencyValue = frequencyValue,
+            reminderEnabled = if (reminderEnabled && reminderHour != null && reminderMinute != null) 1 else 0,
+            reminderHour = if (reminderEnabled) reminderHour else null,
+            reminderMinute = if (reminderEnabled) reminderMinute else null,
+            clientUpdatedAtMs = nowMs,
+        )
+
+        val payload = buildJsonObject {
+            put("desire", updated.desire)
+            put("title", updated.title)
+            put("intensityType", updated.intensityType)
+            put("targetIntensity", updated.targetIntensity)
+            put("intensityUnit", updated.intensityUnit)
+            put("frequencyType", updated.frequencyType)
+            put("frequencyValue", updated.frequencyValue)
+            put("startedOn", updated.startedOn)
+            put("colorHex", updated.colorHex)
+            put("isArchived", updated.isArchived == 1)
+        }
+
+        db.withTransaction {
+            habitDao.upsert(updated)
+            outboxDao.enqueue(
+                SyncOutboxEntity(
+                    mutationId = UuidV7.nextString(nowMs),
+                    entityType = "HABIT",
+                    entityId = habitId,
+                    operation = "UPSERT",
+                    payloadJson = payload.toString(),
+                    createdAtMs = nowMs,
+                ),
+            )
+        }
+
+        val domainHabit = updated.toDomain()
+        if (domainHabit.reminderEnabled && !domainHabit.isArchived) {
+            HabitReminderScheduler.schedule(context, domainHabit)
+        } else {
+            HabitReminderScheduler.cancel(context, habitId)
+        }
+        triggerImmediateSyncIfLoggedIn()
+        return domainHabit
+    }
+
+    suspend fun setHabitArchived(habitId: String, archived: Boolean) {
+        val existing = habitDao.getById(habitId) ?: return
+        val nowMs = timeProvider.nowEpochMs()
+        val updated = existing.copy(
+            isArchived = if (archived) 1 else 0,
+            clientUpdatedAtMs = nowMs,
+        )
+
+        val payload = buildJsonObject {
+            put("desire", updated.desire)
+            put("title", updated.title)
+            put("intensityType", updated.intensityType)
+            put("targetIntensity", updated.targetIntensity)
+            put("intensityUnit", updated.intensityUnit)
+            put("frequencyType", updated.frequencyType)
+            put("frequencyValue", updated.frequencyValue)
+            put("startedOn", updated.startedOn)
+            put("colorHex", updated.colorHex)
+            put("isArchived", archived)
+        }
+
+        db.withTransaction {
+            habitDao.upsert(updated)
+            outboxDao.enqueue(
+                SyncOutboxEntity(
+                    mutationId = UuidV7.nextString(nowMs),
+                    entityType = "HABIT",
+                    entityId = habitId,
+                    operation = "UPSERT",
+                    payloadJson = payload.toString(),
+                    createdAtMs = nowMs,
+                ),
+            )
+        }
+
+        val domainHabit = updated.toDomain()
+        if (archived || !domainHabit.reminderEnabled) {
+            HabitReminderScheduler.cancel(context, habitId)
+        } else {
+            HabitReminderScheduler.schedule(context, domainHabit)
+        }
+        triggerImmediateSyncIfLoggedIn()
+    }
+
+    suspend fun updateThemeStyle(style: AppThemeStyle) {
+        ensureAppState()
+        val curr = appStateDao.getState() ?: return
+        appStateDao.upsert(
+            curr.copy(
+                themeStyle = style.code,
+                updatedAtMs = timeProvider.nowEpochMs(),
+            ),
+        )
     }
 
     suspend fun setDailyAchievement(

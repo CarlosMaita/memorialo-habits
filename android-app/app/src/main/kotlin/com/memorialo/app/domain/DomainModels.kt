@@ -39,6 +39,17 @@ enum class ActiveTimerStatus {
     PAUSED,
 }
 
+enum class AppThemeStyle(val code: String) {
+    CLASSIC("CLASSIC"),
+    MODERN_NOIR("MODERN_NOIR"),
+    BLOSSOM("BLOSSOM");
+
+    companion object {
+        fun fromCode(raw: String?): AppThemeStyle =
+            entries.firstOrNull { it.code.equals(raw, ignoreCase = true) } ?: CLASSIC
+    }
+}
+
 data class Habit(
     val id: String,
     val userId: String?,
@@ -129,4 +140,5 @@ data class LocalAppState(
     val proMonthlyFreezesRemaining: Int,
     val extraHabitCredits: Int,
     val weekEditUnlockedUntilMs: Long,
+    val themeStyle: AppThemeStyle = AppThemeStyle.CLASSIC,
 )

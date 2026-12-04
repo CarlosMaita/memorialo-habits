@@ -6,7 +6,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.RingtoneManager
 import android.os.Build
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -21,13 +23,24 @@ import kotlinx.coroutines.launch
 class HabitReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val habitId = intent.getStringExtra(HabitReminderScheduler.EXTRA_HABIT_ID) ?: return
+        val isTestAlarm = intent.getBooleanExtra(HabitReminderScheduler.EXTRA_IS_TEST_ALARM, false)
         val pendingResult = goAsync()
+
+        val pm = context.getSystemService(PowerManager::class.java)
+        val wakeLock = pm?.newWakeLock(
+            PowerManager.PARTIAL_WAKE_LOCK,
+            "memorialo:HabitAlarmWakeLock",
+        )
+        wakeLock?.acquire(10_000L)
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val db = MemorialoDatabase.getInstance(context.applicationContext)
                 val entity = db.habitDao().getById(habitId) ?: return@launch
-                if (entity.deletedAtMs != null || entity.isArchived == 1 || entity.reminderEnabled == 0) {
+                if (entity.deletedAtMs != null || entity.isArchived == 1) {
+                    return@launch
+                }
+                if (!isTestAlarm && entity.reminderEnabled == 0) {
                     return@launch
                 }
 
@@ -54,6 +67,8 @@ class HabitReminderReceiver : BroadcastReceiver() {
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                     )
 
+                    val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
                     val bodyText = context.getString(R.string.reminder_notification_body, habit.desire)
                     val notification = NotificationCompat.Builder(
                         context,
@@ -63,16 +78,26 @@ class HabitReminderReceiver : BroadcastReceiver() {
                         .setContentTitle(habit.title)
                         .setContentText(bodyText)
                         .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
-                        .setPriority(NotificationCompat.PRIORITY_HIGH)
+                        .setCategory(NotificationCompat.CATEGORY_ALARM)
+                        .setPriority(NotificationCompat.PRIORITY_MAX)
+                        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                        .setSound(alarmSound)
+                        .setVibrate(longArrayOf(0, 400, 200, 400, 200, 500))
                         .setAutoCancel(true)
                         .setContentIntent(contentPendingIntent)
+                        .setFullScreenIntent(contentPendingIntent, true)
                         .build()
 
                     NotificationManagerCompat.from(context).notify(habit.id.hashCode(), notification)
                 }
 
-                HabitReminderScheduler.schedule(context.applicationContext, habit)
+                if (!isTestAlarm && habit.reminderEnabled) {
+                    HabitReminderScheduler.schedule(context.applicationContext, habit)
+                }
             } finally {
+                if (wakeLock?.isHeld == true) {
+                    wakeLock.release()
+                }
                 pendingResult.finish()
             }
         }

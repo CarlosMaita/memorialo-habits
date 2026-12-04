@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.memorialo.app.AppContainer
 import com.memorialo.app.R
 import com.memorialo.app.domain.FrequencyType
@@ -54,15 +56,25 @@ import java.util.Locale
 @Composable
 fun HabitEditorScreen(
     container: AppContainer,
+    editHabitId: String? = null,
     onSaved: () -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val isEditing = editHabitId != null
+
+    val existingHabit by if (editHabitId != null) {
+        container.repository.observeHabit(editHabitId).collectAsStateWithLifecycle(initialValue = null)
+    } else {
+        remember { mutableStateOf(null) }
+    }
+
+    var initializedFromExisting by remember(editHabitId) { mutableStateOf(false) }
     var desire by remember { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
     var intensityType by remember { mutableStateOf(IntensityType.TIME) }
-    var targetValueText by remember { mutableStateOf("120") } // 120 minutes = 2 hours default
+    var targetValueText by remember { mutableStateOf("120") }
     var quantityUnit by remember { mutableStateOf("pages") }
     var frequencyType by remember { mutableStateOf(FrequencyType.DAILY) }
     var weekdayMask by remember { mutableIntStateOf(127) }
@@ -71,6 +83,32 @@ fun HabitEditorScreen(
     var reminderHour by remember { mutableIntStateOf(8) }
     var reminderMinute by remember { mutableIntStateOf(0) }
     var saving by remember { mutableStateOf(false) }
+
+    LaunchedEffect(existingHabit) {
+        val h = existingHabit ?: return@LaunchedEffect
+        if (initializedFromExisting) return@LaunchedEffect
+        initializedFromExisting = true
+        desire = h.desire
+        title = h.title
+        intensityType = h.intensityType
+        targetValueText = if (h.intensityType == IntensityType.TIME) {
+            (h.targetIntensity / 60).coerceAtLeast(1).toString()
+        } else {
+            h.targetIntensity.toString()
+        }
+        if (h.intensityType == IntensityType.QUANTITY) {
+            quantityUnit = h.intensityUnit
+        }
+        frequencyType = h.frequencyType
+        when (h.frequencyType) {
+            FrequencyType.DAILY -> weekdayMask = 127
+            FrequencyType.SPECIFIC_DAYS -> weekdayMask = h.frequencyValue.coerceIn(1, 127)
+            FrequencyType.TIMES_PER_WEEK -> timesPerWeek = h.frequencyValue.coerceIn(1, 6)
+        }
+        reminderEnabled = h.reminderEnabled
+        reminderHour = h.reminderHour ?: 8
+        reminderMinute = h.reminderMinute ?: 0
+    }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -83,7 +121,12 @@ fun HabitEditorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.editor_title_new), fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        text = stringResource(if (isEditing) R.string.editor_title_edit else R.string.editor_title_new),
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
                 navigationIcon = {
                     TextButton(onClick = onBack) { Text("←") }
                 },
@@ -122,7 +165,7 @@ fun HabitEditorScreen(
                     selected = intensityType == IntensityType.TIME,
                     onClick = {
                         intensityType = IntensityType.TIME
-                        targetValueText = "120"
+                        if (!isEditing) targetValueText = "120"
                     },
                     label = { Text(stringResource(R.string.intensity_time)) },
                 )
@@ -130,7 +173,7 @@ fun HabitEditorScreen(
                     selected = intensityType == IntensityType.QUANTITY,
                     onClick = {
                         intensityType = IntensityType.QUANTITY
-                        targetValueText = "20"
+                        if (!isEditing) targetValueText = "20"
                     },
                     label = { Text(stringResource(R.string.intensity_quantity)) },
                 )
@@ -271,20 +314,36 @@ fun HabitEditorScreen(
 
                     saving = true
                     scope.launch {
-                        val activeCount = container.repository.getActiveHabitCount()
-                        container.repository.createHabit(
-                            desire = desire,
-                            title = title,
-                            intensityType = intensityType,
-                            targetIntensity = targetStored,
-                            intensityUnit = unitStored,
-                            frequencyType = frequencyType,
-                            frequencyValue = freqValue,
-                            consumeExtraCreditIfNeeded = activeCount >= 2,
-                            reminderEnabled = reminderEnabled,
-                            reminderHour = if (reminderEnabled) reminderHour else null,
-                            reminderMinute = if (reminderEnabled) reminderMinute else null,
-                        )
+                        if (editHabitId != null) {
+                            container.repository.updateHabit(
+                                habitId = editHabitId,
+                                desire = desire,
+                                title = title,
+                                intensityType = intensityType,
+                                targetIntensity = targetStored,
+                                intensityUnit = unitStored,
+                                frequencyType = frequencyType,
+                                frequencyValue = freqValue,
+                                reminderEnabled = reminderEnabled,
+                                reminderHour = if (reminderEnabled) reminderHour else null,
+                                reminderMinute = if (reminderEnabled) reminderMinute else null,
+                            )
+                        } else {
+                            val activeCount = container.repository.getActiveHabitCount()
+                            container.repository.createHabit(
+                                desire = desire,
+                                title = title,
+                                intensityType = intensityType,
+                                targetIntensity = targetStored,
+                                intensityUnit = unitStored,
+                                frequencyType = frequencyType,
+                                frequencyValue = freqValue,
+                                consumeExtraCreditIfNeeded = activeCount >= 2,
+                                reminderEnabled = reminderEnabled,
+                                reminderHour = if (reminderEnabled) reminderHour else null,
+                                reminderMinute = if (reminderEnabled) reminderMinute else null,
+                            )
+                        }
                         saving = false
                         onSaved()
                     }

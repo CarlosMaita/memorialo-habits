@@ -1,6 +1,8 @@
 package com.memorialo.app.feature.home
 
 import android.app.Activity
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -335,15 +337,22 @@ private fun HabitHomeCard(
     onCardClick: () -> Unit,
 ) {
     val logged = log?.loggedIntensity ?: 0
-    val progress = (logged.toFloat() / habit.targetIntensity.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+    val targetProgress = (logged.toFloat() / habit.targetIntensity.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+    val progress by animateFloatAsState(
+        targetValue = targetProgress,
+        animationSpec = tween(durationMillis = 350),
+        label = "homeCardProgress",
+    )
+    val isComplete = logged >= habit.targetIntensity
     val isTime = habit.intensityType == IntensityType.TIME
-    val progressLabel = if (isTime) {
+    val rawLabel = if (isTime) {
         val loggedMin = logged / 60
         val targetMin = (habit.targetIntensity / 60).coerceAtLeast(1)
         "$loggedMin / $targetMin min"
     } else {
         "$logged / ${habit.targetIntensity} ${habit.intensityUnit}"
     }
+    val progressLabel = if (isComplete) "✓ $rawLabel" else rawLabel
 
     Card(
         modifier = Modifier

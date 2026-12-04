@@ -17,7 +17,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         StreakFreezeEventEntity::class,
         SyncOutboxEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class MemorialoDatabase : RoomDatabase() {
@@ -40,6 +40,14 @@ abstract class MemorialoDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE local_app_state ADD COLUMN theme_style TEXT NOT NULL DEFAULT 'CLASSIC'",
+                )
+            }
+        }
+
         fun getInstance(context: Context): MemorialoDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -47,7 +55,7 @@ abstract class MemorialoDatabase : RoomDatabase() {
                     MemorialoDatabase::class.java,
                     "memorialo.db",
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                     .build()
                     .also { INSTANCE = it }

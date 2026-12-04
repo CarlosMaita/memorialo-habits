@@ -15,6 +15,12 @@
     <string name="action_start_timer">Cronómetro</string>
     <string name="action_complete_day">Completar Meta</string>
     <string name="action_freeze_streak">Congelar Racha</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_archive">Archivar</string>
+    <string name="action_unarchive">Restaurar</string>
+    <string name="archive_confirm_title">¿Archivar hábito?</string>
+    <string name="archive_confirm_body">Podrás restaurarlo en cualquier momento desde Ajustes sin perder tu historial.</string>
+    <string name="archived_habits_title">Hábitos Archivados</string>
 
     <!-- Creador de 4 Pilares -->
     <string name="editor_title_new">Crear Hábito Nuevo</string>
@@ -63,13 +69,20 @@
     <string name="detail_saved_synced">Guardado y sincronizado en el servidor</string>
     <string name="detail_saved_offline">Guardado localmente (crea tu cuenta o conecta internet para sincronizar)</string>
     <string name="detail_timer_logged">Cronómetro hoy: %1$d min</string>
+    <string name="slide_to_complete_hint">Desliza el dedo sobre la barra para registrar tu avance</string>
+    <string name="goal_completed_badge">Meta completada</string>
+    <string name="celebration_goal_reached">¡Meta del día completada!</string>
+    <string name="manual_edit_dialog_title">Editar valor (%1$s)</string>
 
     <!-- Recordatorios -->
     <string name="reminder_section_title">5. Recordatorio (Opcional)</string>
-    <string name="reminder_card_title">Recordatorio</string>
-    <string name="reminder_toggle_label">Notificación push diaria</string>
-    <string name="reminder_time_label">Hora del recordatorio: %1$s</string>
-    <string name="reminder_channel_name">Recordatorios de Hábitos</string>
+    <string name="reminder_card_title">Alarma de Recordatorio</string>
+    <string name="reminder_toggle_label">Notificación tipo alarma diaria</string>
+    <string name="reminder_time_label">Hora de la alarma: %1$s</string>
+    <string name="reminder_test_btn">Probar (5s)</string>
+    <string name="reminder_test_scheduled">La alarma de prueba sonará en 5 segundos</string>
+    <string name="reminder_exact_alarm_btn">Permitir alarmas exactas en el teléfono</string>
+    <string name="reminder_channel_name">Alarmas de Hábitos</string>
     <string name="reminder_notification_body">Recuerda tu deseo: %1$s</string>
 
     <!-- Estadísticas -->
@@ -114,6 +127,10 @@
 
     <!-- Ajustes -->
     <string name="settings_title">Ajustes</string>
+    <string name="theme_section_title">Estilo y Colores</string>
+    <string name="theme_classic">Clásico</string>
+    <string name="theme_modern_noir">Moderno Negro</string>
+    <string name="theme_blossom">Juvenil Rosa</string>
     <string name="settings_language">Idioma de la App</string>
     <string name="settings_account">Cuenta y Respaldo</string>
     <string name="settings_sync_now">Sincronizar Ahora</string>

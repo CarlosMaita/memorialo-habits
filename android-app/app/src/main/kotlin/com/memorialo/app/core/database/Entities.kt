@@ -8,6 +8,7 @@ import androidx.room.PrimaryKey
 import com.memorialo.app.core.i18n.SupportedLocale
 import com.memorialo.app.domain.ActiveTimerSnapshot
 import com.memorialo.app.domain.ActiveTimerStatus
+import com.memorialo.app.domain.AppThemeStyle
 import com.memorialo.app.domain.DailyLogStatus
 import com.memorialo.app.domain.FrequencyType
 import com.memorialo.app.domain.Habit
@@ -31,6 +32,7 @@ data class LocalAppStateEntity(
     @ColumnInfo(name = "pro_monthly_freezes_remaining") val proMonthlyFreezesRemaining: Int = 0,
     @ColumnInfo(name = "extra_habit_credits") val extraHabitCredits: Int = 0,
     @ColumnInfo(name = "week_edit_unlocked_until_ms") val weekEditUnlockedUntilMs: Long = 0,
+    @ColumnInfo(name = "theme_style", defaultValue = "'CLASSIC'") val themeStyle: String = "CLASSIC",
     @ColumnInfo(name = "updated_at_ms") val updatedAtMs: Long,
 )
 
@@ -193,6 +195,7 @@ fun LocalAppStateEntity.toDomain(): LocalAppState = LocalAppState(
     proMonthlyFreezesRemaining = proMonthlyFreezesRemaining,
     extraHabitCredits = extraHabitCredits,
     weekEditUnlockedUntilMs = weekEditUnlockedUntilMs,
+    themeStyle = AppThemeStyle.fromCode(themeStyle),
 )
 
 fun HabitEntity.toDomain(): Habit = Habit(

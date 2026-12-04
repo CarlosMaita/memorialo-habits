@@ -2,7 +2,6 @@ package com.memorialo.app.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +27,7 @@ import com.memorialo.app.domain.DailyLogStatus
 import com.memorialo.app.domain.HabitDailyLog
 import com.memorialo.app.domain.WeekdayAverage
 import com.memorialo.app.domain.WeeklyTrendBar
-import com.memorialo.app.ui.theme.MemorialoColors
+import com.memorialo.app.ui.theme.LocalMemorialoPalette
 import java.time.LocalDate
 
 @Composable
@@ -38,7 +37,7 @@ fun Consolidation21DaysGrid(
     modifier: Modifier = Modifier,
 ) {
     val logByDate = logs.associateBy { it.logDate }
-    val isDark = isSystemInDarkTheme()
+    val palette = LocalMemorialoPalette.current
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
@@ -63,7 +62,7 @@ fun Consolidation21DaysGrid(
                 val date = startedOn.plusDays(idx.toLong())
                 val log = logByDate[date]
                 val isFrozen = log?.status == DailyLogStatus.FROZEN
-                val fill = MemorialoColors.colorForLevel(log?.intensityLevel ?: 0, isFrozen, isDark)
+                val fill = palette.colorForLevel(log?.intensityLevel ?: 0, isFrozen)
 
                 drawRoundRect(
                     color = fill,
@@ -74,7 +73,7 @@ fun Consolidation21DaysGrid(
 
                 if (isFrozen) {
                     drawRoundRect(
-                        color = MemorialoColors.FrozenBorder,
+                        color = palette.frozenBorder,
                         topLeft = Offset(x, y),
                         size = Size(cellSide, cellSide),
                         cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx()),
@@ -94,7 +93,7 @@ fun GitHubYearHeatmap(
     modifier: Modifier = Modifier,
 ) {
     val logByDate = logs.associateBy { it.logDate }
-    val isDark = isSystemInDarkTheme()
+    val palette = LocalMemorialoPalette.current
     val endDate = today
     val startDate = endDate.minusWeeks(51).with(java.time.DayOfWeek.MONDAY)
     val totalDays = java.time.temporal.ChronoUnit.DAYS.between(startDate, endDate).toInt() + 1
@@ -128,7 +127,7 @@ fun GitHubYearHeatmap(
 
                     val log = logByDate[date]
                     val isFrozen = log?.status == DailyLogStatus.FROZEN
-                    val fill = MemorialoColors.colorForLevel(log?.intensityLevel ?: 0, isFrozen, isDark)
+                    val fill = palette.colorForLevel(log?.intensityLevel ?: 0, isFrozen)
                     val x = w * (cellPx + gapPx)
                     val y = d * (cellPx + gapPx)
 
@@ -141,7 +140,7 @@ fun GitHubYearHeatmap(
 
                     if (!date.isBefore(startedOn) && !date.isAfter(consolidationEnd)) {
                         drawRoundRect(
-                            color = MemorialoColors.GoldConsolidation,
+                            color = palette.goldConsolidation,
                             topLeft = Offset(x, y),
                             size = Size(cellPx, cellPx),
                             cornerRadius = radius,
@@ -159,6 +158,7 @@ fun WeekdayBarChart(
     averages: List<WeekdayAverage>,
     modifier: Modifier = Modifier,
 ) {
+    val palette = LocalMemorialoPalette.current
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
             modifier = Modifier
@@ -175,7 +175,7 @@ fun WeekdayBarChart(
                 val x = idx * (barWidth + gap)
                 val y = size.height - barHeight
                 drawRoundRect(
-                    color = if (item.averageRatio >= 0.95f) MemorialoColors.Heat4 else MemorialoColors.Heat3,
+                    color = if (item.averageRatio >= 0.95f) palette.heat4 else palette.heat3,
                     topLeft = Offset(x, y),
                     size = Size(barWidth, barHeight),
                     cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
@@ -207,6 +207,7 @@ fun WeeklyTrendChart(
     bars: List<WeeklyTrendBar>,
     modifier: Modifier = Modifier,
 ) {
+    val palette = LocalMemorialoPalette.current
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
             modifier = Modifier
@@ -232,7 +233,7 @@ fun WeeklyTrendChart(
                 val x = idx * (barWidth + gap)
                 val y = size.height - barH
                 drawRoundRect(
-                    color = if (bar.completionRatio >= 1f) MemorialoColors.Heat4 else MemorialoColors.Heat2,
+                    color = if (bar.completionRatio >= 1f) palette.heat4 else palette.heat2,
                     topLeft = Offset(x, y),
                     size = Size(barWidth, barH),
                     cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),

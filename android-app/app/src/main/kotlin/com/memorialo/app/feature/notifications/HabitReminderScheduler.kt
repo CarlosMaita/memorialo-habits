@@ -1,36 +1,59 @@
 package com.memorialo.app.feature.notifications
 
 import android.app.AlarmManager
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
+import com.memorialo.app.MainActivity
 import com.memorialo.app.R
 import com.memorialo.app.domain.FrequencyType
 import com.memorialo.app.domain.Habit
 import java.time.ZonedDateTime
 
 object HabitReminderScheduler {
-    const val REMINDER_CHANNEL_ID = "memorialo_habit_reminders"
+    const val REMINDER_CHANNEL_ID = "memorialo_habit_alarms_v2"
     const val EXTRA_HABIT_ID = "extra_reminder_habit_id"
     const val EXTRA_HABIT_TITLE = "extra_reminder_habit_title"
     const val EXTRA_HABIT_DESIRE = "extra_reminder_habit_desire"
+    const val EXTRA_IS_TEST_ALARM = "extra_reminder_is_test"
 
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = context.getSystemService(NotificationManager::class.java) ?: return
             val existing = nm.getNotificationChannel(REMINDER_CHANNEL_ID)
             if (existing == null) {
+                val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                val audioAttrs = AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
                 val channel = NotificationChannel(
                     REMINDER_CHANNEL_ID,
                     context.getString(R.string.reminder_channel_name),
                     NotificationManager.IMPORTANCE_HIGH,
-                )
+                ).apply {
+                    enableVibration(true)
+                    vibrationPattern = longArrayOf(0, 400, 200, 400, 200, 500)
+                    enableLights(true)
+                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                    setSound(alarmSound, audioAttrs)
+                }
                 nm.createNotificationChannel(channel)
             }
         }
+    }
+
+    fun canScheduleExactAlarms(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return false
+        return alarmManager.canScheduleExactAlarms()
     }
 
     fun schedule(context: Context, habit: Habit) {
@@ -50,22 +73,65 @@ object HabitReminderScheduler {
             now = ZonedDateTime.now(),
         )
 
-        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
-        val pendingIntent = buildPendingIntent(
+        scheduleTriggerAt(
             context = context,
             habitId = habit.id,
             title = habit.title,
             desire = habit.desire,
+            triggerMs = triggerMs,
+            isTestAlarm = false,
+            requestCode = habit.id.hashCode(),
+        )
+    }
+
+    fun scheduleTestAlarmIn5Seconds(context: Context, habit: Habit) {
+        ensureChannel(context)
+        val triggerMs = System.currentTimeMillis() + 5_000L
+        scheduleTriggerAt(
+            context = context,
+            habitId = habit.id,
+            title = habit.title,
+            desire = habit.desire,
+            triggerMs = triggerMs,
+            isTestAlarm = true,
+            requestCode = (habit.id + "_test").hashCode(),
+        )
+    }
+
+    private fun scheduleTriggerAt(
+        context: Context,
+        habitId: String,
+        title: String,
+        desire: String,
+        triggerMs: Long,
+        isTestAlarm: Boolean,
+        requestCode: Int,
+    ) {
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
+        val pendingIntent = buildPendingIntent(
+            context = context,
+            habitId = habitId,
+            title = title,
+            desire = desire,
+            isTestAlarm = isTestAlarm,
+            requestCode = requestCode,
         )
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMs, pendingIntent)
-            } else {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMs, pendingIntent)
-            }
+        if (canScheduleExactAlarms(context)) {
+            val showIntent = PendingIntent.getActivity(
+                context,
+                requestCode,
+                Intent(context, MainActivity::class.java).apply {
+                    putExtra(MainActivity.EXTRA_OPEN_HABIT_ID, habitId)
+                },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            alarmManager.setAlarmClock(
+                AlarmManager.AlarmClockInfo(triggerMs, showIntent),
+                pendingIntent,
+            )
         } else {
-            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMs, pendingIntent)
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMs, pendingIntent)
         }
     }
 
@@ -76,6 +142,8 @@ object HabitReminderScheduler {
             habitId = habitId,
             title = "",
             desire = "",
+            isTestAlarm = false,
+            requestCode = habitId.hashCode(),
         )
         alarmManager.cancel(pendingIntent)
     }
@@ -120,15 +188,18 @@ object HabitReminderScheduler {
         habitId: String,
         title: String,
         desire: String,
+        isTestAlarm: Boolean,
+        requestCode: Int,
     ): PendingIntent {
         val intent = Intent(context, HabitReminderReceiver::class.java).apply {
             putExtra(EXTRA_HABIT_ID, habitId)
             putExtra(EXTRA_HABIT_TITLE, title)
             putExtra(EXTRA_HABIT_DESIRE, desire)
+            putExtra(EXTRA_IS_TEST_ALARM, isTestAlarm)
         }
         return PendingIntent.getBroadcast(
             context,
-            habitId.hashCode(),
+            requestCode,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
