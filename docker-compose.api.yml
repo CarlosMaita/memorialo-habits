@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: memorialo-postgres
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=40"]
+    env_file: .env.api
+    volumes:
+      - memorialo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-memorialo} -d ${POSTGRES_DB:-memorialo}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api-server:
+    build:
+      context: .
+      dockerfile: api-server/Dockerfile
+    container_name: memorialo-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env.api
+    ports:
+      - "127.0.0.1:4000:4000"
+
+volumes:
+  memorialo_pgdata:
