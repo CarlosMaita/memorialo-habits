@@ -41,8 +41,7 @@ const alternateUrls: Record<SupportedLocale, string> = {
 };
 
 const playStoreUrl =
-  import.meta.env.PUBLIC_PLAY_STORE_URL ??
-  "https://play.google.com/store/apps/details?id=com.memorialo.app";
+  import.meta.env.PUBLIC_PLAY_STORE_URL ?? "/downloads/memorialo-demo.apk";
 
 const jsonLd: Array<Record<string, unknown>> = [
   {

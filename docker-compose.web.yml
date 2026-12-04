@@ -5,11 +5,13 @@ services:
       dockerfile: landing-blog/Dockerfile
       args:
         PUBLIC_SITE_URL: https://memorialo.com
+        PUBLIC_PLAY_STORE_URL: /downloads/memorialo-demo.apk
     container_name: memorialo-web
     restart: unless-stopped
     environment:
       HOST: "0.0.0.0"
       PORT: "4321"
       PUBLIC_SITE_URL: https://memorialo.com
+      PUBLIC_PLAY_STORE_URL: /downloads/memorialo-demo.apk
     ports:
       - "127.0.0.1:4321:4321"

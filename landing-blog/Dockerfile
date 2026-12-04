@@ -11,7 +11,9 @@ COPY packages/shared-contracts packages/shared-contracts
 COPY landing-blog landing-blog
 
 ARG PUBLIC_SITE_URL=https://memorialo.com
+ARG PUBLIC_PLAY_STORE_URL=/downloads/memorialo-demo.apk
 ENV PUBLIC_SITE_URL=$PUBLIC_SITE_URL
+ENV PUBLIC_PLAY_STORE_URL=$PUBLIC_PLAY_STORE_URL
 
 RUN pnpm --filter @memorialo/shared-contracts build && pnpm --filter landing-blog build
 

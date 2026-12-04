@@ -9,8 +9,7 @@ interface Props {
 const { lang } = Astro.props;
 const copy = getUiCopy(lang);
 const playStoreUrl =
-  import.meta.env.PUBLIC_PLAY_STORE_URL ??
-  "https://play.google.com/store/apps/details?id=com.memorialo.app";
+  import.meta.env.PUBLIC_PLAY_STORE_URL ?? "/downloads/memorialo-demo.apk";
 ---
 
 <section id="pricing" class="section">
