@@ -168,4 +168,26 @@
     <string name="onboarding_preset_3_habit">Leer un libro</string>
     <string name="onboarding_preset_4_desire">Dominar el inglés</string>
     <string name="onboarding_preset_4_habit">Practicar inglés</string>
+
+    <!-- Paywall v2, Exportación y Legal -->
+    <string name="paywall_benefit_1">Cero anuncios en toda la app</string>
+    <string name="paywall_benefit_2">Hábitos activos ilimitados</string>
+    <string name="paywall_benefit_3">Mapa anual de 365 días y estadísticas</string>
+    <string name="paywall_benefit_4">Sincronización en la nube multidispositivo</string>
+    <string name="paywall_benefit_5">Exportación completa en JSON y CSV</string>
+    <string name="plan_lifetime_title">Pro · De por vida</string>
+    <string name="plan_lifetime_badge">Pago único</string>
+    <string name="plan_lifetime_subtitle">Paga una sola vez y conserva Pro para siempre.</string>
+    <string name="plan_lifetime_cta">Desbloquear para siempre</string>
+    <string name="plan_monthly_cta">Elegir Mensual</string>
+    <string name="paywall_play_unavailable">Google Play Billing está disponible en instalaciones desde Google Play.</string>
+    <string name="paywall_legal_note">Las suscripciones se renuevan vía Google Play salvo cancelación 24h antes.</string>
+    <string name="settings_data_title">Datos y Respaldo</string>
+    <string name="settings_export_json">Exportar JSON</string>
+    <string name="settings_export_csv">Exportar CSV</string>
+    <string name="settings_export_success">Respaldo guardado correctamente</string>
+    <string name="settings_export_error">No se pudo exportar el respaldo: %1$s</string>
+    <string name="settings_legal_title">Legal</string>
+    <string name="settings_privacy_policy">Política de Privacidad</string>
+    <string name="settings_terms_service">Términos de Servicio</string>
 </resources>

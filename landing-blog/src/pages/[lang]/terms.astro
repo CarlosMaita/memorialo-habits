@@ -1,0 +1,57 @@
+---
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@memorialo/shared-contracts";
+import { getLegalContent } from "../../i18n/legal";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as SupportedLocale;
+const legal = getLegalContent(lang).terms;
+const siteBase = (Astro.site?.toString() ?? "https://memorialo.com").replace(/\/$/, "");
+const canonicalUrl = `${siteBase}/${lang}/terms/`;
+const alternateUrls: Record<SupportedLocale, string> = {
+  en: `${siteBase}/en/terms/`,
+  es: `${siteBase}/es/terms/`,
+  pt: `${siteBase}/pt/terms/`,
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={legal.seoTitle}
+  description={legal.seoDescription}
+  canonicalUrl={canonicalUrl}
+  alternateUrls={alternateUrls}
+>
+  <section class="section">
+    <div class="container" style="max-width: 780px;">
+      <p style="font-size: 0.85rem; color: var(--ink-muted); margin-bottom: 0.5rem;">
+        {legal.updatedLabel}
+      </p>
+      <h1 style="margin-top: 0;">{legal.title}</h1>
+      <p style="font-size: 1.05rem; color: var(--ink-muted); margin-bottom: 2rem;">
+        {legal.intro}
+      </p>
+
+      {legal.sections.map((sec) => (
+        <article style="margin-bottom: 1.75rem;">
+          <h2 style="font-size: 1.25rem; margin-bottom: 0.5rem;">{sec.heading}</h2>
+          {sec.paragraphs.map((p) => (
+            <p style="line-height: 1.7; margin-bottom: 0.75rem;">{p}</p>
+          ))}
+          {sec.bullets && (
+            <ul style="padding-left: 1.25rem; line-height: 1.7; display: grid; gap: 0.45rem;">
+              {sec.bullets.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

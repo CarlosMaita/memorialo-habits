@@ -1,5 +1,6 @@
 ---
 import type { SupportedLocale } from "@memorialo/shared-contracts";
+import { getLegalContent } from "../i18n/legal";
 import { getUiCopy } from "../i18n/translations";
 import "../styles/global.css";
 import HreflangHead from "../components/HreflangHead.astro";
@@ -16,6 +17,7 @@ interface Props {
 
 const { lang, title, description, canonicalUrl, alternateUrls, jsonLd } = Astro.props;
 const copy = getUiCopy(lang);
+const legalLinks = getLegalContent(lang).footerLinks;
 const playStoreUrl =
   import.meta.env.PUBLIC_PLAY_STORE_URL ?? "/downloads/memorialo-demo.apk";
 ---
@@ -99,8 +101,10 @@ const playStoreUrl =
             <strong style="font-family: var(--font-display); font-size: 0.9rem;">{copy.footer.resources}</strong>
             <ul class="footer-links">
               <li><a href={`/${lang}/blog/`}>{copy.nav.blog}</a></li>
+              <li><a href={`/${lang}/privacy/`}>{legalLinks.privacy}</a></li>
+              <li><a href={`/${lang}/terms/`}>{legalLinks.terms}</a></li>
+              <li><a href={`/${lang}/delete-account/`}>{legalLinks.deleteAccount}</a></li>
               <li><a href={`/${lang}/rss.xml`}>RSS Feed</a></li>
-              <li><a href="/sitemap-index.xml">Sitemap</a></li>
             </ul>
           </div>
 

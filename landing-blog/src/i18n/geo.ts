@@ -46,5 +46,14 @@ export function resolveRedirectForUnprefixedPath(
   if (pathname === "/blog" || pathname === "/blog/") {
     return { targetPath: `/${locale}/blog/`, locale };
   }
+  if (pathname === "/privacy" || pathname === "/privacy/") {
+    return { targetPath: `/${locale}/privacy/`, locale };
+  }
+  if (pathname === "/terms" || pathname === "/terms/") {
+    return { targetPath: `/${locale}/terms/`, locale };
+  }
+  if (pathname === "/delete-account" || pathname === "/delete-account/") {
+    return { targetPath: `/${locale}/delete-account/`, locale };
+  }
   return null;
 }

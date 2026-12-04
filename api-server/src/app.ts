@@ -4,7 +4,7 @@ import rateLimit from "@fastify/rate-limit";
 import Fastify, { type FastifyInstance } from "fastify";
 import { loadEnv, type AppEnv } from "./config/env.js";
 import type { MemorialoDb } from "./db/client.js";
-import { ConsoleEmailSender, type EmailSender } from "./i18n/emails.js";
+import { ConsoleEmailSender, ResendEmailSender, type EmailSender } from "./i18n/emails.js";
 import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
 import { registerMonetizationRoutes } from "./modules/monetization/monetization.routes.js";
 import { registerSyncRoutes } from "./modules/sync/sync.routes.js";
@@ -18,7 +18,11 @@ export interface CreateAppOptions {
 
 export async function createApp(options: CreateAppOptions): Promise<FastifyInstance> {
   const env = loadEnv(options.env);
-  const emailSender = options.emailSender ?? new ConsoleEmailSender();
+  const emailSender =
+    options.emailSender ??
+    (env.resendApiKey.trim().length > 0
+      ? new ResendEmailSender(env.resendApiKey.trim(), env.emailFrom)
+      : new ConsoleEmailSender());
 
   const app = Fastify({
     logger: options.logger ?? false,

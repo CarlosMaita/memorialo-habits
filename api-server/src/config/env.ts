@@ -9,6 +9,8 @@ export interface AppEnv {
   rateLimitMax: number;
   admobVerifySignature: boolean;
   googlePlayPackageName: string;
+  resendApiKey: string;
+  emailFrom: string;
 }
 
 export function loadEnv(overrides: Partial<AppEnv> = {}): AppEnv {
@@ -41,5 +43,10 @@ export function loadEnv(overrides: Partial<AppEnv> = {}): AppEnv {
       overrides.googlePlayPackageName ??
       process.env.GOOGLE_PLAY_PACKAGE_NAME ??
       "com.memorialo.app",
+    resendApiKey: overrides.resendApiKey ?? process.env.RESEND_API_KEY ?? "",
+    emailFrom:
+      overrides.emailFrom ??
+      process.env.EMAIL_FROM ??
+      "Memorialo <no-reply@memorialo.com>",
   };
 }

@@ -168,4 +168,26 @@
     <string name="onboarding_preset_3_habit">Ler um livro</string>
     <string name="onboarding_preset_4_desire">Falar inglês fluente</string>
     <string name="onboarding_preset_4_habit">Praticar inglês</string>
+
+    <!-- Paywall v2, Exportação e Legal -->
+    <string name="paywall_benefit_1">Zero anúncios em todo o app</string>
+    <string name="paywall_benefit_2">Hábitos ativos ilimitados</string>
+    <string name="paywall_benefit_3">Mapa anual de 365 dias e estatísticas</string>
+    <string name="paywall_benefit_4">Sincronização na nuvem entre dispositivos</string>
+    <string name="paywall_benefit_5">Exportação completa em JSON e CSV</string>
+    <string name="plan_lifetime_title">Pro · Vitalício</string>
+    <string name="plan_lifetime_badge">Pagamento único</string>
+    <string name="plan_lifetime_subtitle">Pague uma vez e mantenha o Pro para sempre.</string>
+    <string name="plan_lifetime_cta">Desbloquear Vitalício</string>
+    <string name="plan_monthly_cta">Escolher Mensal</string>
+    <string name="paywall_play_unavailable">Google Play Billing está disponível em instalações pela Google Play.</string>
+    <string name="paywall_legal_note">As assinaturas renovam via Google Play salvo cancelamento 24h antes.</string>
+    <string name="settings_data_title">Dados e Backup</string>
+    <string name="settings_export_json">Exportar JSON</string>
+    <string name="settings_export_csv">Exportar CSV</string>
+    <string name="settings_export_success">Backup salvo com sucesso</string>
+    <string name="settings_export_error">Não foi possível exportar o backup: %1$s</string>
+    <string name="settings_legal_title">Legal</string>
+    <string name="settings_privacy_policy">Política de Privacidade</string>
+    <string name="settings_terms_service">Termos de Serviço</string>
 </resources>

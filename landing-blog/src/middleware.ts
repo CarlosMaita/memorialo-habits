@@ -3,12 +3,19 @@ import { resolveRedirectForUnprefixedPath } from "./i18n/geo";
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
-  if (
-    pathname !== "/" &&
-    pathname !== "" &&
-    pathname !== "/blog" &&
-    pathname !== "/blog/"
-  ) {
+  const unprefixed = new Set([
+    "/",
+    "",
+    "/blog",
+    "/blog/",
+    "/privacy",
+    "/privacy/",
+    "/terms",
+    "/terms/",
+    "/delete-account",
+    "/delete-account/",
+  ]);
+  if (!unprefixed.has(pathname)) {
     return next();
   }
 

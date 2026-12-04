@@ -207,11 +207,14 @@ export const ResetPasswordSchema = z.object({
 
 export const PRICING = {
   productId: "memorialo_pro",
+  lifetimeProductId: "memorialo_lifetime",
   monthlyBasePlanId: "pro-monthly",
   yearlyBasePlanId: "pro-yearly-30off",
+  lifetimeBasePlanId: "pro-lifetime",
   biennialBasePlanId: "pro-2years-50off",
   monthlyUsd: 2.99,
   yearlyUsd: 24.99,
+  lifetimeUsd: 35.99,
   biennialUsd: 35.99,
   yearlyPromoDiscountPercent: 30,
   biennialPromoDiscountPercent: 50,
@@ -229,10 +232,13 @@ export const RewardedActionTypeSchema = z.enum([
 export type RewardedActionType = z.infer<typeof RewardedActionTypeSchema>;
 
 export const VerifySubscriptionRequestSchema = z.object({
-  productId: z.literal(PRICING.productId).default(PRICING.productId),
+  productId: z
+    .enum([PRICING.productId, PRICING.lifetimeProductId])
+    .default(PRICING.productId),
   basePlanId: z.enum([
     PRICING.monthlyBasePlanId,
     PRICING.yearlyBasePlanId,
+    PRICING.lifetimeBasePlanId,
     PRICING.biennialBasePlanId,
   ]),
   purchaseToken: z.string().trim().min(8).max(512),

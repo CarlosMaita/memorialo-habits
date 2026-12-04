@@ -1,5 +1,9 @@
 package com.memorialo.app.feature.settings
 
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,10 +55,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.memorialo.app.AppContainer
 import com.memorialo.app.R
+import com.memorialo.app.core.export.HabitDataExporter
 import com.memorialo.app.core.i18n.SupportedLocale
 import com.memorialo.app.domain.AppThemeStyle
 import com.memorialo.app.ui.components.MemorialoIcons
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,8 +85,52 @@ fun SettingsScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var deletingAccount by remember { mutableStateOf(false) }
     var deleteError by remember { mutableStateOf<String?>(null) }
+    var exportFeedback by remember { mutableStateOf<String?>(null) }
+
+    val exportJsonLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                runCatching {
+                    val content = HabitDataExporter.exportJson(container.database)
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                            out.write(content.toByteArray(Charsets.UTF_8))
+                        } ?: error("Output stream unavailable")
+                    }
+                }.onSuccess {
+                    exportFeedback = context.getString(R.string.settings_export_success)
+                }.onFailure { err ->
+                    exportFeedback = context.getString(R.string.settings_export_error, err.message ?: "error")
+                }
+            }
+        }
+    }
+
+    val exportCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                runCatching {
+                    val content = HabitDataExporter.exportCsv(container.database)
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                            out.write(content.toByteArray(Charsets.UTF_8))
+                        } ?: error("Output stream unavailable")
+                    }
+                }.onSuccess {
+                    exportFeedback = context.getString(R.string.settings_export_success)
+                }.onFailure { err ->
+                    exportFeedback = context.getString(R.string.settings_export_error, err.message ?: "error")
+                }
+            }
+        }
+    }
 
     val activeTheme = appState?.themeStyle ?: AppThemeStyle.CLASSIC
+    val legalLang = appState?.preferredLocale?.code ?: "en"
 
     Scaffold(
         topBar = {
@@ -381,6 +433,87 @@ fun SettingsScreen(
                     }
                     OutlinedButton(onClick = onOpenOnboarding, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.settings_replay_onboarding))
+                    }
+                }
+            }
+
+            // Data & Backup (JSON / CSV)
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(stringResource(R.string.settings_data_title), fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                exportFeedback = null
+                                exportJsonLauncher.launch("memorialo-backup-${LocalDate.now()}.json")
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(stringResource(R.string.settings_export_json))
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                exportFeedback = null
+                                exportCsvLauncher.launch("memorialo-backup-${LocalDate.now()}.csv")
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(stringResource(R.string.settings_export_csv))
+                        }
+                    }
+                    if (exportFeedback != null) {
+                        Text(
+                            text = exportFeedback!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+
+            // Legal links (Google Play compliance)
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(stringResource(R.string.settings_legal_title), fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(
+                            onClick = {
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://memorialo.com/$legalLang/privacy/"),
+                                )
+                                runCatching { context.startActivity(intent) }
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(stringResource(R.string.settings_privacy_policy))
+                        }
+                        TextButton(
+                            onClick = {
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://memorialo.com/$legalLang/terms/"),
+                                )
+                                runCatching { context.startActivity(intent) }
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(stringResource(R.string.settings_terms_service))
+                        }
                     }
                 }
             }

@@ -168,4 +168,26 @@
     <string name="onboarding_preset_3_habit">Read a book</string>
     <string name="onboarding_preset_4_desire">Speak fluent English</string>
     <string name="onboarding_preset_4_habit">Practice English</string>
+
+    <!-- Paywall v2, Export & Legal -->
+    <string name="paywall_benefit_1">Zero ads anywhere in the app</string>
+    <string name="paywall_benefit_2">Unlimited active habits</string>
+    <string name="paywall_benefit_3">365-day GitHub map &amp; deep stats</string>
+    <string name="paywall_benefit_4">Cloud sync across devices</string>
+    <string name="paywall_benefit_5">Full JSON &amp; CSV backup export</string>
+    <string name="plan_lifetime_title">Pro · Lifetime</string>
+    <string name="plan_lifetime_badge">One-Time</string>
+    <string name="plan_lifetime_subtitle">Pay once, keep Pro forever. No renewals.</string>
+    <string name="plan_lifetime_cta">Unlock Lifetime</string>
+    <string name="plan_monthly_cta">Choose Monthly</string>
+    <string name="paywall_play_unavailable">Google Play Billing is available on builds installed from Google Play.</string>
+    <string name="paywall_legal_note">Subscriptions renew automatically via Google Play unless canceled 24h before renewal.</string>
+    <string name="settings_data_title">Data &amp; Backup</string>
+    <string name="settings_export_json">Export JSON</string>
+    <string name="settings_export_csv">Export CSV</string>
+    <string name="settings_export_success">Backup saved successfully</string>
+    <string name="settings_export_error">Could not export backup: %1$s</string>
+    <string name="settings_legal_title">Legal</string>
+    <string name="settings_privacy_policy">Privacy Policy</string>
+    <string name="settings_terms_service">Terms of Service</string>
 </resources>

@@ -105,13 +105,23 @@ export async function registerMonetizationRoutes(
 
       const { productId, basePlanId, purchaseToken } = parsed.data;
       const userId = request.authUser!.sub;
+      const isLifetime =
+        basePlanId === PRICING.lifetimeBasePlanId || productId === PRICING.lifetimeProductId;
+      const isBiennial = basePlanId === PRICING.biennialBasePlanId;
       const isYearly = basePlanId === PRICING.yearlyBasePlanId;
-      const priceMicros = isYearly
-        ? Math.round(PRICING.yearlyUsd * 1_000_000)
-        : Math.round(PRICING.monthlyUsd * 1_000_000);
-      const durationMs = (isYearly ? 365 : 30) * 24 * 60 * 60 * 1000;
+      const priceUsd = isLifetime
+        ? PRICING.lifetimeUsd
+        : isBiennial
+          ? PRICING.biennialUsd
+          : isYearly
+            ? PRICING.yearlyUsd
+            : PRICING.monthlyUsd;
+      const priceMicros = Math.round(priceUsd * 1_000_000);
+      const durationDays = isLifetime ? 365 * 100 : isBiennial ? 730 : isYearly ? 365 : 30;
+      const durationMs = durationDays * 24 * 60 * 60 * 1000;
       const now = new Date();
       const periodEnd = new Date(now.getTime() + durationMs);
+      const autoRenewing = !isLifetime;
 
       await db.transaction(async (tx) => {
         await tx
@@ -127,7 +137,7 @@ export async function registerMonetizationRoutes(
             currencyCode: "USD",
             currentPeriodStart: now,
             currentPeriodEnd: periodEnd,
-            autoRenewing: true,
+            autoRenewing,
             updatedAt: now,
           })
           .onConflictDoUpdate({
@@ -139,7 +149,7 @@ export async function registerMonetizationRoutes(
               priceMicros,
               currentPeriodStart: now,
               currentPeriodEnd: periodEnd,
-              autoRenewing: true,
+              autoRenewing,
               updatedAt: now,
             },
           });
@@ -159,8 +169,8 @@ export async function registerMonetizationRoutes(
         isPro: true,
         productId,
         basePlanId,
-        priceUsd: isYearly ? PRICING.yearlyUsd : PRICING.monthlyUsd,
-        discountPercent: isYearly ? PRICING.yearlyPromoDiscountPercent : 0,
+        priceUsd,
+        discountPercent: isYearly ? PRICING.yearlyPromoDiscountPercent : isLifetime ? 50 : 0,
         proExpiresAt: periodEnd.toISOString(),
         proMonthlyFreezesRemaining: PRICING.proMonthlyFreezesIncluded,
       });

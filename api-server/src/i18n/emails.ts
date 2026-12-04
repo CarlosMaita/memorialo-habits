@@ -23,6 +23,41 @@ export class ConsoleEmailSender implements EmailSender {
   }
 }
 
+export class ResendEmailSender implements EmailSender {
+  constructor(
+    private readonly apiKey: string,
+    private readonly from: string,
+  ) {}
+
+  async send(message: OutboundEmail): Promise<void> {
+    const escapedText = message.text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\n/g, "<br/>");
+
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${this.apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: this.from,
+        to: [message.to],
+        subject: message.subject,
+        text: message.text,
+        html: `<div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#111827;line-height:1.6;"><h2 style="margin:0 0 12px;color:#059669;">Memorialo</h2><p>${escapedText}</p></div>`,
+      }),
+    });
+
+    if (!response.ok) {
+      const body = await response.text().catch(() => "");
+      throw new Error(`Resend API error (${response.status}): ${body.slice(0, 300)}`);
+    }
+  }
+}
+
 export function buildPasswordResetEmail(
   to: string,
   locale: SupportedLocale,

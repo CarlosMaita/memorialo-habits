@@ -710,7 +710,11 @@ class HabitRepository(
     suspend fun activateProSubscription(basePlanId: String, purchaseToken: String) {
         val state = ensureAppState()
         val nowMs = timeProvider.nowEpochMs()
-        val fallbackDuration = if (basePlanId == "pro-yearly-30off") 365L else 30L
+        val fallbackDuration = when (basePlanId) {
+            "pro-lifetime" -> 36_500L
+            "pro-yearly-30off" -> 365L
+            else -> 30L
+        }
         var proUntilMs = nowMs + fallbackDuration * 86_400_000L
         var freezes = 4
 
