@@ -1,6 +1,7 @@
 ---
 import { PRICING, SUPPORTED_LOCALES, type SupportedLocale } from "@memorialo/shared-contracts";
 import { getCollection } from "astro:content";
+import HeroHabitsShowcase from "../../components/HeroHabitsShowcase.astro";
 import InteractiveHabitPreview from "../../components/InteractiveHabitPreview.astro";
 import PricingSection from "../../components/PricingSection.astro";
 import { getUiCopy } from "../../i18n/translations";
@@ -102,13 +103,39 @@ const jsonLd = [
         <p class="hero-caption">{copy.hero.pillarsCaption}</p>
       </div>
 
-      <div id="simulator">
+      <div>
+        <HeroHabitsShowcase lang={lang} />
+      </div>
+    </div>
+  </section>
+
+  <section id="simulator" class="section section-muted">
+    <div class="container consolidation-grid">
+      <div>
+        <div class="consolidation-eyebrow">{copy.simulator.stageConsolidation}</div>
+        <h2 style="font-size: clamp(1.75rem, 3vw, 2.35rem); margin-bottom: 1rem;">
+          {copy.simulator.heading}
+        </h2>
+        <p style="font-size: 1.02rem; color: var(--ink-secondary); margin-bottom: 1.5rem;">
+          {copy.simulator.subheading}
+        </p>
+        <ul class="consolidation-points">
+          <li>
+            <strong>{copy.simulator.stageConsolidation}</strong>
+          </li>
+          <li>
+            <strong>{copy.simulator.stageConsolidated365}</strong>
+          </li>
+        </ul>
+      </div>
+
+      <div>
         <InteractiveHabitPreview lang={lang} />
       </div>
     </div>
   </section>
 
-  <section id="pillars" class="section section-muted">
+  <section id="pillars" class="section">
     <div class="container">
       <div class="section-header">
         <h2>{copy.pillars.heading}</h2>

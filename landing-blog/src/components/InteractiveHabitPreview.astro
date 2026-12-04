@@ -39,6 +39,15 @@ const presets =
           type: copy.simulator.stopwatchBadge,
           frequency: "5x / sem",
         },
+        {
+          id: "lang",
+          label: "Inglés (30 min/día)",
+          desire: "Hablar inglés con fluidez",
+          habit: "Practicar inglés hablado",
+          intensity: "30 min",
+          type: copy.simulator.stopwatchBadge,
+          frequency: copy.simulator.dailyWord,
+        },
       ]
     : lang === "pt"
       ? [
@@ -69,6 +78,15 @@ const presets =
             type: copy.simulator.stopwatchBadge,
             frequency: "5x / sem",
           },
+          {
+            id: "lang",
+            label: "Inglês (30 min/dia)",
+            desire: "Falar inglês com fluência",
+            habit: "Praticar conversação em inglês",
+            intensity: "30 min",
+            type: copy.simulator.stopwatchBadge,
+            frequency: copy.simulator.dailyWord,
+          },
         ]
       : [
           {
@@ -97,6 +115,15 @@ const presets =
             intensity: "45 min",
             type: copy.simulator.stopwatchBadge,
             frequency: "5x / wk",
+          },
+          {
+            id: "lang",
+            label: "Languages (30 min/day)",
+            desire: "Speak fluent Spanish",
+            habit: "Practice speaking daily",
+            intensity: "30 min",
+            type: copy.simulator.stopwatchBadge,
+            frequency: copy.simulator.dailyWord,
           },
         ];
 ---

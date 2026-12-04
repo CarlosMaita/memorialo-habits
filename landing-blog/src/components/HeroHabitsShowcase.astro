@@ -1,0 +1,221 @@
+---
+import type { SupportedLocale } from "@memorialo/shared-contracts";
+
+interface Props {
+  lang: SupportedLocale;
+}
+
+const { lang } = Astro.props;
+
+interface HeroHabitItem {
+  category: string;
+  desire: string;
+  title: string;
+  meta: string;
+  streak: string;
+  percent: number;
+  accent: string;
+}
+
+const headerCopy =
+  lang === "es"
+    ? { title: "Hoy", badge: "3 / 4 completados", hint: "Toca cualquier hábito para simular tu progreso" }
+    : lang === "pt"
+      ? { title: "Hoje", badge: "3 / 4 concluídos", hint: "Toque em qualquer hábito para simular seu progresso" }
+      : { title: "Today", badge: "3 / 4 completed", hint: "Tap any habit to simulate daily progress" };
+
+const habits: HeroHabitItem[] =
+  lang === "es"
+    ? [
+        {
+          category: "Salud",
+          desire: "Sentirme fuerte y con energía",
+          title: "Entrenar / Correr",
+          meta: "45 min · 5x / sem",
+          streak: "18d",
+          percent: 100,
+          accent: "#10b981",
+        },
+        {
+          category: "Idiomas",
+          desire: "Hablar inglés con fluidez",
+          title: "Practicar inglés",
+          meta: "30 min · Diario",
+          streak: "14d",
+          percent: 80,
+          accent: "#0ea5e9",
+        },
+        {
+          category: "Bienestar",
+          desire: "Dormir mejor y despejar la mente",
+          title: "Leer antes de dormir",
+          meta: "20 páginas · Diario",
+          streak: "21d",
+          percent: 100,
+          accent: "#8b5cf6",
+        },
+        {
+          category: "Carrera",
+          desire: "Ser un Sr. Developer",
+          title: "Estudiar programación",
+          meta: "2 hr · Diario",
+          streak: "11d",
+          percent: 100,
+          accent: "#059669",
+        },
+      ]
+    : lang === "pt"
+      ? [
+          {
+            category: "Saúde",
+            desire: "Ter mais energia e disposição",
+            title: "Treinar / Corrida",
+            meta: "45 min · 5x / sem",
+            streak: "18d",
+            percent: 100,
+            accent: "#10b981",
+          },
+          {
+            category: "Idiomas",
+            desire: "Falar inglês com fluência",
+            title: "Praticar inglês",
+            meta: "30 min · Diário",
+            streak: "14d",
+            percent: 80,
+            accent: "#0ea5e9",
+          },
+          {
+            category: "Bem-estar",
+            desire: "Dormir melhor e focar a mente",
+            title: "Ler antes de dormir",
+            meta: "20 páginas · Diário",
+            streak: "21d",
+            percent: 100,
+            accent: "#8b5cf6",
+          },
+          {
+            category: "Carreira",
+            desire: "Tornar-me Sr. Developer",
+            title: "Estudar programação",
+            meta: "2 hr · Diário",
+            streak: "11d",
+            percent: 100,
+            accent: "#059669",
+          },
+        ]
+      : [
+          {
+            category: "Health",
+            desire: "Feel strong & energized",
+            title: "Morning run / workout",
+            meta: "45 min · 5x / wk",
+            streak: "18d",
+            percent: 100,
+            accent: "#10b981",
+          },
+          {
+            category: "Languages",
+            desire: "Speak fluent Spanish",
+            title: "Practice conversation",
+            meta: "30 min · Daily",
+            streak: "14d",
+            percent: 80,
+            accent: "#0ea5e9",
+          },
+          {
+            category: "Mindfulness",
+            desire: "Sleep deeper & read more",
+            title: "Read before bed",
+            meta: "20 pages · Daily",
+            streak: "21d",
+            percent: 100,
+            accent: "#8b5cf6",
+          },
+          {
+            category: "Career",
+            desire: "Become a Sr. Developer",
+            title: "Study software engineering",
+            meta: "2 hr · Daily",
+            streak: "11d",
+            percent: 100,
+            accent: "#059669",
+          },
+        ];
+---
+
+<div class="hero-habits-card" id="hero-habits-showcase">
+  <div class="hero-habits-header">
+    <div style="display:flex; align-items:center; gap:0.5rem;">
+      <span class="hero-live-dot" aria-hidden="true"></span>
+      <strong style="font-family:var(--font-display); font-size:0.95rem;">{headerCopy.title}</strong>
+    </div>
+    <span class="hero-habits-badge" id="hero-completed-badge">{headerCopy.badge}</span>
+  </div>
+
+  <div class="hero-habit-list">
+    {
+      habits.map((item) => (
+        <button
+          type="button"
+          class={`hero-habit-item ${item.percent >= 100 ? "is-done" : ""}`}
+          data-percent={item.percent}
+          data-accent={item.accent}
+        >
+          <div class="hero-habit-top">
+            <div>
+              <div class="hero-habit-desire">
+                <span class="hero-cat-pill">{item.category}</span>
+                <span>{item.desire}</span>
+              </div>
+              <div class="hero-habit-title">{item.title}</div>
+            </div>
+            <div class="hero-habit-right">
+              <span class="hero-streak-pill">{item.streak}</span>
+            </div>
+          </div>
+
+          <div class="hero-habit-bar-row">
+            <div class="hero-habit-bar-track">
+              <div
+                class="hero-habit-bar-fill"
+                style={`width:${item.percent}%; background:${item.accent};`}
+              />
+            </div>
+            <span class="hero-habit-meta">{item.meta}</span>
+          </div>
+        </button>
+      ))
+    }
+  </div>
+
+  <p class="hero-habits-hint">{headerCopy.hint}</p>
+</div>
+
+<script is:inline>
+  document.addEventListener("DOMContentLoaded", () => {
+    const root = document.getElementById("hero-habits-showcase");
+    if (!root) return;
+    const items = Array.from(root.querySelectorAll(".hero-habit-item"));
+    const badge = document.getElementById("hero-completed-badge");
+
+    const updateBadge = () => {
+      const done = items.filter((el) => Number(el.getAttribute("data-percent") || "0") >= 100).length;
+      if (badge) {
+        const suffix = badge.textContent?.split("/")[1]?.replace(/^\s*\d+\s*/, "") || "";
+        badge.textContent = `${done} / ${items.length} ${suffix.trim()}`;
+      }
+    };
+
+    items.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const curr = Number(btn.getAttribute("data-percent") || "0");
+        const next = curr >= 100 ? 40 : 100;
+        btn.setAttribute("data-percent", String(next));
+        btn.classList.toggle("is-done", next >= 100);
+        const fill = btn.querySelector(".hero-habit-bar-fill");
+        if (fill) fill.style.width = `${next}%`;
+        updateBadge();
+      });
+    });
+  });
+</script>
