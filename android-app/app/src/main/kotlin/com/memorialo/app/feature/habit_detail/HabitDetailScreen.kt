@@ -237,6 +237,12 @@ fun HabitDetailScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            val isSuperStreak = currentHabit.currentStreak > 21
+                            val streakColor = if (isSuperStreak) {
+                                androidx.compose.ui.graphics.Color(0xFFEAB308)
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            }
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -244,12 +250,13 @@ fun HabitDetailScreen(
                                 Icon(
                                     imageVector = MemorialoIcons.Flame,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(17.dp),
+                                    tint = streakColor,
+                                    modifier = Modifier.size(18.dp),
                                 )
                                 Text(
-                                    text = stringResource(R.string.streak_label, currentHabit.currentStreak),
-                                    fontWeight = FontWeight.SemiBold,
+                                    text = "${currentHabit.currentStreak}",
+                                    fontWeight = FontWeight.Bold,
+                                    color = streakColor,
                                 )
                             }
                             Text(

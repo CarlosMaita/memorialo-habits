@@ -38,6 +38,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,12 +72,22 @@ fun SlideToFillProgressBar(
 ) {
     val safeMax = maxValue.coerceAtLeast(1)
     val haptics = LocalHapticFeedback.current
+    val latestOnPreview by rememberUpdatedState(onValuePreview)
+    val latestOnCommit by rememberUpdatedState(onValueCommit)
+
     var widthPx by remember { mutableFloatStateOf(1f) }
     var isDragging by remember { mutableStateOf(false) }
-    var dragRatio by remember(value, safeMax) {
+    var dragRatio by remember {
         mutableFloatStateOf((value.toFloat() / safeMax.toFloat()).coerceIn(0f, 1f))
     }
-    var lastHapticCompleted by remember(value, safeMax) { mutableStateOf(value >= safeMax) }
+    var lastHapticCompleted by remember { mutableStateOf(value >= safeMax) }
+
+    LaunchedEffect(value, safeMax, isDragging) {
+        if (!isDragging) {
+            dragRatio = (value.toFloat() / safeMax.toFloat()).coerceIn(0f, 1f)
+            lastHapticCompleted = value >= safeMax
+        }
+    }
 
     val targetRatio = if (isDragging) {
         dragRatio
@@ -125,8 +136,8 @@ fun SlideToFillProgressBar(
                         val ratio = ratioFromX(offset.x)
                         val committed = (ratio * safeMax).roundToInt().coerceIn(0, safeMax)
                         dragRatio = committed.toFloat() / safeMax.toFloat()
-                        onValuePreview(committed)
-                        onValueCommit(committed)
+                        latestOnPreview(committed)
+                        latestOnCommit(committed)
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     }
                 }
@@ -137,14 +148,14 @@ fun SlideToFillProgressBar(
                             val ratio = ratioFromX(offset.x)
                             dragRatio = ratio
                             val previewVal = (ratio * safeMax).roundToInt().coerceIn(0, safeMax)
-                            onValuePreview(previewVal)
+                            latestOnPreview(previewVal)
                         },
                         onHorizontalDrag = { change, _ ->
                             change.consume()
                             val ratio = ratioFromX(change.position.x)
                             dragRatio = ratio
                             val previewVal = (ratio * safeMax).roundToInt().coerceIn(0, safeMax)
-                            onValuePreview(previewVal)
+                            latestOnPreview(previewVal)
                             val nowComplete = previewVal >= safeMax
                             if (nowComplete && !lastHapticCompleted) {
                                 lastHapticCompleted = true
@@ -156,7 +167,7 @@ fun SlideToFillProgressBar(
                         onDragEnd = {
                             isDragging = false
                             val committed = (dragRatio * safeMax).roundToInt().coerceIn(0, safeMax)
-                            onValueCommit(committed)
+                            latestOnCommit(committed)
                             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         },
                         onDragCancel = {

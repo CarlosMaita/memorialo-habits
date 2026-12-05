@@ -543,22 +543,38 @@ private fun HabitHomeCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                val isSuperStreak = habit.currentStreak > 21
+                val streakColor = if (isSuperStreak) {
+                    androidx.compose.ui.graphics.Color(0xFFEAB308)
+                } else {
+                    MaterialTheme.colorScheme.primary
+                }
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = if (isSuperStreak) {
+                        androidx.compose.ui.graphics.Color(0xFFEAB308).copy(alpha = 0.16f)
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                    },
                 ) {
-                    Icon(
-                        imageVector = MemorialoIcons.Flame,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(15.dp),
-                    )
-                    Text(
-                        text = stringResource(R.string.streak_label, habit.currentStreak),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Icon(
+                            imageVector = MemorialoIcons.Flame,
+                            contentDescription = null,
+                            tint = streakColor,
+                            modifier = Modifier.size(15.dp),
+                        )
+                        Text(
+                            text = "${habit.currentStreak}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = streakColor,
+                        )
+                    }
                 }
             }
         }

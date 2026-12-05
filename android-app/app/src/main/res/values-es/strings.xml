@@ -190,4 +190,12 @@
     <string name="settings_legal_title">Legal</string>
     <string name="settings_privacy_policy">Política de Privacidad</string>
     <string name="settings_terms_service">Términos de Servicio</string>
+    <string name="settings_section_appearance">APARIENCIA</string>
+    <string name="settings_section_account">CUENTA Y NUBE</string>
+    <string name="settings_section_history">HISTORIAL Y DATOS</string>
+    <string name="settings_section_pro_legal">PRO Y LEGAL</string>
+    <string name="settings_archived_history_subtitle">Ver y restaurar hábitos archivados</string>
+    <string name="archived_history_title">Historial de Archivados</string>
+    <string name="archived_history_empty_title">Sin hábitos archivados</string>
+    <string name="archived_history_empty_body">Los hábitos que archives se guardarán aquí con todo su historial y rachas.</string>
 </resources>

@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -14,7 +15,7 @@ interface AppStateDao {
     @Query("SELECT * FROM local_app_state WHERE id = 1")
     suspend fun getState(): LocalAppStateEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsert(state: LocalAppStateEntity)
 }
 
@@ -44,10 +45,10 @@ interface HabitDao {
     @Query("SELECT * FROM habits WHERE deleted_at_ms IS NULL AND is_archived = 0 AND reminder_enabled = 1")
     suspend fun getHabitsWithReminders(): List<HabitEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsert(habit: HabitEntity)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsertAll(habits: List<HabitEntity>)
 
     @Query("UPDATE habits SET user_id = :userId WHERE user_id IS NULL")
@@ -71,10 +72,10 @@ interface DailyLogDao {
     @Query("SELECT * FROM habit_daily_logs WHERE habit_id = :habitId AND log_date = :logDate LIMIT 1")
     suspend fun getLog(habitId: String, logDate: String): HabitDailyLogEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsert(log: HabitDailyLogEntity)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsertAll(logs: List<HabitDailyLogEntity>)
 
     @Query("SELECT * FROM habit_daily_logs WHERE log_date = :logDate")
@@ -101,7 +102,7 @@ interface TimerDao {
     @Query("SELECT * FROM active_timer_state ORDER BY updated_at_ms DESC LIMIT 1")
     suspend fun getAnyActiveTimer(): ActiveTimerStateEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsertActiveTimer(timer: ActiveTimerStateEntity)
 
     @Query("DELETE FROM active_timer_state WHERE habit_id = :habitId")

@@ -190,4 +190,12 @@
     <string name="settings_legal_title">Legal</string>
     <string name="settings_privacy_policy">Política de Privacidade</string>
     <string name="settings_terms_service">Termos de Serviço</string>
+    <string name="settings_section_appearance">APARÊNCIA</string>
+    <string name="settings_section_account">CONTA E NUVEM</string>
+    <string name="settings_section_history">HISTÓRICO E DADOS</string>
+    <string name="settings_section_pro_legal">PRO E LEGAL</string>
+    <string name="settings_archived_history_subtitle">Ver e restaurar hábitos arquivados</string>
+    <string name="archived_history_title">Histórico de Arquivados</string>
+    <string name="archived_history_empty_title">Nenhum hábito arquivado</string>
+    <string name="archived_history_empty_body">Os hábitos arquivados ficam salvos aqui com todo o seu histórico e ofensivas.</string>
 </resources>

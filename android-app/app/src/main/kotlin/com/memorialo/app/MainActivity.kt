@@ -27,6 +27,7 @@ import com.memorialo.app.feature.habit_editor.HabitEditorScreen
 import com.memorialo.app.feature.home.HomeScreen
 import com.memorialo.app.feature.monetization.PaywallScreen
 import com.memorialo.app.feature.onboarding.OnboardingScreen
+import com.memorialo.app.feature.settings.ArchivedHabitsScreen
 import com.memorialo.app.feature.settings.SettingsScreen
 import com.memorialo.app.feature.stats.HabitStatsScreen
 import com.memorialo.app.feature.timer.TimerScreen
@@ -178,11 +179,18 @@ private fun MemorialoNavHost(
                 onOpenLogin = { navController.navigate("login") },
                 onOpenPaywall = { navController.navigate("paywall") },
                 onOpenOnboarding = { navController.navigate("onboarding") },
+                onOpenArchivedHistory = { navController.navigate("archived_history") },
                 onAccountDeleted = {
                     navController.navigate("onboarding") {
                         popUpTo(0) { inclusive = true }
                     }
                 },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable("archived_history") {
+            ArchivedHabitsScreen(
+                container = container,
                 onBack = { navController.popBackStack() },
             )
         }

@@ -190,4 +190,12 @@
     <string name="settings_legal_title">Legal</string>
     <string name="settings_privacy_policy">Privacy Policy</string>
     <string name="settings_terms_service">Terms of Service</string>
+    <string name="settings_section_appearance">APPEARANCE</string>
+    <string name="settings_section_account">ACCOUNT &amp; SYNC</string>
+    <string name="settings_section_history">HISTORY &amp; DATA</string>
+    <string name="settings_section_pro_legal">PRO &amp; LEGAL</string>
+    <string name="settings_archived_history_subtitle">View and restore archived habits</string>
+    <string name="archived_history_title">Archived History</string>
+    <string name="archived_history_empty_title">No archived habits yet</string>
+    <string name="archived_history_empty_body">Habits you archive stay saved here with their full streak and consolidation history.</string>
 </resources>

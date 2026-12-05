@@ -30,11 +30,13 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -72,6 +74,7 @@ fun SettingsScreen(
     onOpenLogin: () -> Unit,
     onOpenPaywall: () -> Unit,
     onOpenOnboarding: () -> Unit,
+    onOpenArchivedHistory: () -> Unit,
     onAccountDeleted: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -148,209 +151,310 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            // App Theme & Color Style Picker
-            Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(
-                            imageVector = MemorialoIcons.Palette,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(stringResource(R.string.theme_section_title), fontWeight = FontWeight.Bold)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        ThemeSwatchOption(
-                            label = stringResource(R.string.theme_classic),
-                            selected = activeTheme == AppThemeStyle.CLASSIC,
-                            colors = listOf(Color(0xFFFAF9F6), Color(0xFF047857), Color(0xFF10B981)),
-                            onClick = { scope.launch { container.repository.updateThemeStyle(AppThemeStyle.CLASSIC) } },
-                            modifier = Modifier.weight(1f),
-                        )
-                        ThemeSwatchOption(
-                            label = stringResource(R.string.theme_modern_noir),
-                            selected = activeTheme == AppThemeStyle.MODERN_NOIR,
-                            colors = listOf(Color(0xFF09090B), Color(0xFFF4F4F5), Color(0xFF818CF8)),
-                            onClick = { scope.launch { container.repository.updateThemeStyle(AppThemeStyle.MODERN_NOIR) } },
-                            modifier = Modifier.weight(1f),
-                        )
-                        ThemeSwatchOption(
-                            label = stringResource(R.string.theme_blossom),
-                            selected = activeTheme == AppThemeStyle.BLOSSOM,
-                            colors = listOf(Color(0xFFFFF7FA), Color(0xFFDB2777), Color(0xFFA855F7)),
-                            onClick = { scope.launch { container.repository.updateThemeStyle(AppThemeStyle.BLOSSOM) } },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-            }
-
-            Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(stringResource(R.string.settings_language), fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SupportedLocale.entries.forEach { loc ->
-                            FilterChip(
-                                selected = appState?.preferredLocale == loc,
-                                onClick = {
-                                    scope.launch { container.repository.updatePreferredLocale(loc) }
-                                },
-                                label = { Text(loc.nativeLabel) },
+            // SECTION 1: APPEARANCE
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingsSectionHeader(stringResource(R.string.settings_section_appearance))
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = MemorialoIcons.Palette,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(stringResource(R.string.theme_section_title), fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            ThemeSwatchOption(
+                                label = stringResource(R.string.theme_classic),
+                                selected = activeTheme == AppThemeStyle.CLASSIC,
+                                colors = listOf(Color(0xFFFAF9F6), Color(0xFF047857), Color(0xFF10B981)),
+                                onClick = { scope.launch { container.repository.updateThemeStyle(AppThemeStyle.CLASSIC) } },
+                                modifier = Modifier.weight(1f),
+                            )
+                            ThemeSwatchOption(
+                                label = stringResource(R.string.theme_modern_noir),
+                                selected = activeTheme == AppThemeStyle.MODERN_NOIR,
+                                colors = listOf(Color(0xFF09090B), Color(0xFFF4F4F5), Color(0xFF818CF8)),
+                                onClick = { scope.launch { container.repository.updateThemeStyle(AppThemeStyle.MODERN_NOIR) } },
+                                modifier = Modifier.weight(1f),
+                            )
+                            ThemeSwatchOption(
+                                label = stringResource(R.string.theme_blossom),
+                                selected = activeTheme == AppThemeStyle.BLOSSOM,
+                                colors = listOf(Color(0xFFFFF7FA), Color(0xFFDB2777), Color(0xFFA855F7)),
+                                onClick = { scope.launch { container.repository.updateThemeStyle(AppThemeStyle.BLOSSOM) } },
+                                modifier = Modifier.weight(1f),
                             )
                         }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 14.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                        )
+
+                        Text(stringResource(R.string.settings_language), fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SupportedLocale.entries.forEach { loc ->
+                                FilterChip(
+                                    selected = appState?.preferredLocale == loc,
+                                    onClick = {
+                                        scope.launch { container.repository.updatePreferredLocale(loc) }
+                                    },
+                                    label = { Text(loc.nativeLabel) },
+                                )
+                            }
+                        }
                     }
                 }
             }
 
-            Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(
-                            imageVector = MemorialoIcons.Person,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(stringResource(R.string.settings_account), fontWeight = FontWeight.Bold)
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    val email = appState?.loggedInEmail
-                    if (email == null) {
-                        Text(
-                            text = stringResource(R.string.home_subtitle_offline),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = onOpenRegister, modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.auth_register_title))
-                            }
-                            OutlinedButton(onClick = onOpenLogin, modifier = Modifier.weight(1f)) {
-                                Text(stringResource(R.string.auth_submit_login))
-                            }
+            // SECTION 2: ACCOUNT & SYNC
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingsSectionHeader(stringResource(R.string.settings_section_account))
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = MemorialoIcons.Person,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(stringResource(R.string.settings_account), fontWeight = FontWeight.Bold)
                         }
-                    } else {
-                        Text(email, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            text = "Pending outbox: $pendingSync",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(
-                                onClick = {
-                                    syncing = true
-                                    syncFeedback = null
-                                    scope.launch {
-                                        runCatching { container.repository.syncNow() }
-                                            .onSuccess { ok ->
-                                                syncing = false
-                                                syncFeedback = if (ok) {
-                                                    context.getString(R.string.sync_success)
-                                                } else {
-                                                    context.getString(R.string.detail_saved_offline)
+                        Spacer(Modifier.height(6.dp))
+                        val email = appState?.loggedInEmail
+                        if (email == null) {
+                            Text(
+                                text = stringResource(R.string.home_subtitle_offline),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = onOpenRegister, modifier = Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.auth_register_title))
+                                }
+                                OutlinedButton(onClick = onOpenLogin, modifier = Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.auth_submit_login))
+                                }
+                            }
+                        } else {
+                            Text(email, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                text = "Pending outbox: $pendingSync",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    onClick = {
+                                        syncing = true
+                                        syncFeedback = null
+                                        scope.launch {
+                                            runCatching { container.repository.syncNow() }
+                                                .onSuccess { ok ->
+                                                    syncing = false
+                                                    syncFeedback = if (ok) {
+                                                        context.getString(R.string.sync_success)
+                                                    } else {
+                                                        context.getString(R.string.detail_saved_offline)
+                                                    }
                                                 }
-                                            }
-                                            .onFailure { err ->
-                                                syncing = false
-                                                syncFeedback = context.getString(
-                                                    R.string.sync_error,
-                                                    err.message ?: "error",
-                                                )
-                                            }
-                                    }
+                                                .onFailure { err ->
+                                                    syncing = false
+                                                    syncFeedback = context.getString(
+                                                        R.string.sync_error,
+                                                        err.message ?: "error",
+                                                    )
+                                                }
+                                        }
+                                    },
+                                    enabled = !syncing && !deletingAccount,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Icon(
+                                        imageVector = MemorialoIcons.Refresh,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(stringResource(R.string.settings_sync_now))
+                                }
+                                OutlinedButton(
+                                    onClick = { scope.launch { container.repository.logout() } },
+                                    enabled = !deletingAccount,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text(stringResource(R.string.settings_logout))
+                                }
+                            }
+                            if (syncFeedback != null) {
+                                Spacer(Modifier.height(8.dp))
+                                Text(
+                                    text = syncFeedback!!,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    deleteError = null
+                                    showDeleteConfirm = true
                                 },
-                                enabled = !syncing && !deletingAccount,
-                                modifier = Modifier.weight(1f),
+                                enabled = !deletingAccount,
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = MaterialTheme.colorScheme.error,
+                                ),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Icon(
-                                    imageVector = MemorialoIcons.Refresh,
+                                    imageVector = MemorialoIcons.Delete,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.settings_sync_now))
+                                Text(stringResource(R.string.settings_delete_account))
                             }
-                            OutlinedButton(
-                                onClick = { scope.launch { container.repository.logout() } },
-                                enabled = !deletingAccount,
+                            if (deleteError != null) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = deleteError!!,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // SECTION 3: HISTORY & DATA
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingsSectionHeader(stringResource(R.string.settings_section_history))
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        // Dedicated navigation row to Archived Habits History screen
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(onClick = onOpenArchivedHistory)
+                                .padding(vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text(stringResource(R.string.settings_logout))
+                                Icon(
+                                    imageVector = MemorialoIcons.Archive,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Column {
+                                    Text(
+                                        text = stringResource(R.string.archived_history_title),
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.settings_archived_history_subtitle),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                            ) {
+                                Text(
+                                    text = "${archivedHabits.size}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                )
                             }
                         }
-                        if (syncFeedback != null) {
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 12.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                        )
+
+                        Text(stringResource(R.string.settings_data_title), fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(
+                                onClick = {
+                                    exportFeedback = null
+                                    exportJsonLauncher.launch("memorialo-backup-${LocalDate.now()}.json")
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(stringResource(R.string.settings_export_json))
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    exportFeedback = null
+                                    exportCsvLauncher.launch("memorialo-backup-${LocalDate.now()}.csv")
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(stringResource(R.string.settings_export_csv))
+                            }
+                        }
+                        if (exportFeedback != null) {
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                text = syncFeedback!!,
+                                text = exportFeedback!!,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        OutlinedButton(
-                            onClick = {
-                                deleteError = null
-                                showDeleteConfirm = true
-                            },
-                            enabled = !deletingAccount,
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = MaterialTheme.colorScheme.error,
-                            ),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Icon(
-                                imageVector = MemorialoIcons.Delete,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.settings_delete_account))
-                        }
-                        if (deleteError != null) {
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                text = deleteError!!,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
                             )
                         }
                     }
                 }
             }
 
-            if (archivedHabits.isNotEmpty()) {
+            // SECTION 4: PRO & LEGAL
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingsSectionHeader(stringResource(R.string.settings_section_pro_legal))
                 Card(
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -365,158 +469,51 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Icon(
-                                imageVector = MemorialoIcons.Archive,
+                                imageVector = MemorialoIcons.Sparkles,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp),
                             )
-                            Text(stringResource(R.string.archived_habits_title), fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.paywall_title), fontWeight = FontWeight.Bold)
                         }
-                        archivedHabits.forEach { archived ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                        Button(onClick = onOpenPaywall, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.go_pro_cta))
+                        }
+                        OutlinedButton(onClick = onOpenOnboarding, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.settings_replay_onboarding))
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(
+                                onClick = {
+                                    val intent = Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://memorialo.com/$legalLang/privacy/"),
+                                    )
+                                    runCatching { context.startActivity(intent) }
+                                },
+                                modifier = Modifier.weight(1f),
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(archived.title, fontWeight = FontWeight.SemiBold)
-                                    Text(
-                                        text = archived.desire,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                Text(stringResource(R.string.settings_privacy_policy))
+                            }
+                            TextButton(
+                                onClick = {
+                                    val intent = Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://memorialo.com/$legalLang/terms/"),
                                     )
-                                }
-                                TextButton(
-                                    onClick = {
-                                        scope.launch {
-                                            container.repository.setHabitArchived(archived.id, archived = false)
-                                        }
-                                    },
-                                ) {
-                                    Icon(
-                                        imageVector = MemorialoIcons.Restore,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(stringResource(R.string.action_unarchive))
-                                }
+                                    runCatching { context.startActivity(intent) }
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(stringResource(R.string.settings_terms_service))
                             }
                         }
                     }
                 }
             }
 
-            Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(
-                            imageVector = MemorialoIcons.Sparkles,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(stringResource(R.string.paywall_title), fontWeight = FontWeight.Bold)
-                    }
-                    Button(onClick = onOpenPaywall, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.go_pro_cta))
-                    }
-                    OutlinedButton(onClick = onOpenOnboarding, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.settings_replay_onboarding))
-                    }
-                }
-            }
-
-            // Data & Backup (JSON / CSV)
-            Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text(stringResource(R.string.settings_data_title), fontWeight = FontWeight.Bold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = {
-                                exportFeedback = null
-                                exportJsonLauncher.launch("memorialo-backup-${LocalDate.now()}.json")
-                            },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(stringResource(R.string.settings_export_json))
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                exportFeedback = null
-                                exportCsvLauncher.launch("memorialo-backup-${LocalDate.now()}.csv")
-                            },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(stringResource(R.string.settings_export_csv))
-                        }
-                    }
-                    if (exportFeedback != null) {
-                        Text(
-                            text = exportFeedback!!,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-            }
-
-            // Legal links (Google Play compliance)
-            Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(stringResource(R.string.settings_legal_title), fontWeight = FontWeight.Bold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(
-                            onClick = {
-                                val intent = Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse("https://memorialo.com/$legalLang/privacy/"),
-                                )
-                                runCatching { context.startActivity(intent) }
-                            },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(stringResource(R.string.settings_privacy_policy))
-                        }
-                        TextButton(
-                            onClick = {
-                                val intent = Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse("https://memorialo.com/$legalLang/terms/"),
-                                )
-                                runCatching { context.startActivity(intent) }
-                            },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(stringResource(R.string.settings_terms_service))
-                        }
-                    }
-                }
-            }
+            Spacer(Modifier.height(16.dp))
         }
     }
 
@@ -571,6 +568,17 @@ fun SettingsScreen(
             },
         )
     }
+}
+
+@Composable
+private fun SettingsSectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
 }
 
 @Composable
