@@ -65,6 +65,8 @@ class MemorialoApp : Application() {
             }
         }
         container.adMobManager.initializeAndPreload()
-        container.billingManager.connectAndQuery()
+        if (BuildConfig.PRO_PLANS_ENABLED) {
+            container.billingManager.connectAndQuery()
+        }
     }
 }

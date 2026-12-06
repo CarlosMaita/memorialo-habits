@@ -198,4 +198,5 @@
     <string name="archived_history_title">Histórico de Arquivados</string>
     <string name="archived_history_empty_title">Nenhum hábito arquivado</string>
     <string name="archived_history_empty_body">Os hábitos arquivados ficam salvos aqui com todo o seu histórico e ofensivas.</string>
+    <string name="action_cancel">Cancelar</string>
 </resources>

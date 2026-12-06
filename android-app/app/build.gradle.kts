@@ -22,6 +22,7 @@ android {
         buildConfigField("double", "PRO_MONTHLY_USD", "2.99")
         buildConfigField("double", "PRO_YEARLY_USD", "24.99")
         buildConfigField("int", "PRO_YEARLY_DISCOUNT_PCT", "30")
+        buildConfigField("boolean", "PRO_PLANS_ENABLED", "false")
         resourceConfigurations += listOf("en", "es", "pt")
     }
 

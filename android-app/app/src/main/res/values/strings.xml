@@ -198,4 +198,5 @@
     <string name="archived_history_title">Archived History</string>
     <string name="archived_history_empty_title">No archived habits yet</string>
     <string name="archived_history_empty_body">Habits you archive stay saved here with their full streak and consolidation history.</string>
+    <string name="action_cancel">Cancel</string>
 </resources>

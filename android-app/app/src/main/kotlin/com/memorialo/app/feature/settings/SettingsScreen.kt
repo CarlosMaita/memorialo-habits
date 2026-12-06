@@ -452,9 +452,17 @@ fun SettingsScreen(
                 }
             }
 
-            // SECTION 4: PRO & LEGAL
+            // SECTION 4: PRO (if enabled) & LEGAL
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SettingsSectionHeader(stringResource(R.string.settings_section_pro_legal))
+                SettingsSectionHeader(
+                    stringResource(
+                        if (com.memorialo.app.BuildConfig.PRO_PLANS_ENABLED) {
+                            R.string.settings_section_pro_legal
+                        } else {
+                            R.string.settings_legal_title
+                        },
+                    ),
+                )
                 Card(
                     shape = RoundedCornerShape(18.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -464,20 +472,22 @@ fun SettingsScreen(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Icon(
-                                imageVector = MemorialoIcons.Sparkles,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Text(stringResource(R.string.paywall_title), fontWeight = FontWeight.Bold)
-                        }
-                        Button(onClick = onOpenPaywall, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.go_pro_cta))
+                        if (com.memorialo.app.BuildConfig.PRO_PLANS_ENABLED) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    imageVector = MemorialoIcons.Sparkles,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(stringResource(R.string.paywall_title), fontWeight = FontWeight.Bold)
+                            }
+                            Button(onClick = onOpenPaywall, modifier = Modifier.fillMaxWidth()) {
+                                Text(stringResource(R.string.go_pro_cta))
+                            }
                         }
                         OutlinedButton(onClick = onOpenOnboarding, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.settings_replay_onboarding))

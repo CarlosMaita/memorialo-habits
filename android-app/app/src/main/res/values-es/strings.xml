@@ -198,4 +198,5 @@
     <string name="archived_history_title">Historial de Archivados</string>
     <string name="archived_history_empty_title">Sin hábitos archivados</string>
     <string name="archived_history_empty_body">Los hábitos que archives se guardarán aquí con todo su historial y rachas.</string>
+    <string name="action_cancel">Cancelar</string>
 </resources>

@@ -133,7 +133,7 @@ fun HomeScreen(
                     val isPro = appState?.let {
                         MonetizationPolicy.isProActive(it, container.timeProvider.nowEpochMs())
                     } == true
-                    if (!isPro) {
+                    if (com.memorialo.app.BuildConfig.PRO_PLANS_ENABLED && !isPro) {
                         Surface(
                             shape = RoundedCornerShape(999.dp),
                             color = MaterialTheme.colorScheme.primaryContainer,
@@ -185,7 +185,9 @@ fun HomeScreen(
                         is AccessDecision.AllowedWithCredit,
                         -> onCreateHabit()
                         is AccessDecision.RequiresRewardedAd -> pendingAdGate = decision.actionType
-                        AccessDecision.RequiresProSubscription -> onOpenPaywall()
+                        AccessDecision.RequiresProSubscription -> {
+                            if (com.memorialo.app.BuildConfig.PRO_PLANS_ENABLED) onOpenPaywall()
+                        }
                     }
                 },
                 icon = {
@@ -254,7 +256,9 @@ fun HomeScreen(
                                             pendingPastDate = date
                                             pendingAdGate = dec.actionType
                                         }
-                                        AccessDecision.RequiresProSubscription -> onOpenPaywall()
+                                        AccessDecision.RequiresProSubscription -> {
+                                            if (com.memorialo.app.BuildConfig.PRO_PLANS_ENABLED) onOpenPaywall()
+                                        }
                                     }
                                 }
                             }
@@ -405,14 +409,25 @@ fun HomeScreen(
                 }
             },
             dismissButton = {
-                TextButton(
-                    onClick = {
-                        pendingAdGate = null
-                        pendingPastDate = null
-                        onOpenPaywall()
-                    },
-                ) {
-                    Text(stringResource(R.string.go_pro_cta))
+                if (com.memorialo.app.BuildConfig.PRO_PLANS_ENABLED) {
+                    TextButton(
+                        onClick = {
+                            pendingAdGate = null
+                            pendingPastDate = null
+                            onOpenPaywall()
+                        },
+                    ) {
+                        Text(stringResource(R.string.go_pro_cta))
+                    }
+                } else {
+                    TextButton(
+                        onClick = {
+                            pendingAdGate = null
+                            pendingPastDate = null
+                        },
+                    ) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
                 }
             },
         )

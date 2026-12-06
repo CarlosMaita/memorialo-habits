@@ -700,13 +700,21 @@ fun HabitDetailScreen(
                 }
             },
             dismissButton = {
-                TextButton(
-                    onClick = {
-                        showFreezePrompt = false
-                        onOpenPaywall()
-                    },
-                ) {
-                    Text(stringResource(R.string.go_pro_cta))
+                if (com.memorialo.app.BuildConfig.PRO_PLANS_ENABLED) {
+                    TextButton(
+                        onClick = {
+                            showFreezePrompt = false
+                            onOpenPaywall()
+                        },
+                    ) {
+                        Text(stringResource(R.string.go_pro_cta))
+                    }
+                } else {
+                    TextButton(
+                        onClick = { showFreezePrompt = false },
+                    ) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
                 }
             },
         )
