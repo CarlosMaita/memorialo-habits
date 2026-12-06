@@ -318,6 +318,8 @@ export const TRANSLATIONS: Record<SupportedLocale, UiCopy> = {
       articleCtaButton: "Get Memorialo for Android",
       categories: {
         "habit-science": "Habit Science",
+        memory: "Memory & Learning",
+        methodologies: "Habit Methodologies",
         productivity: "Productivity",
         "career-growth": "Developer Growth",
         guides: "Memorialo Guides",
@@ -523,6 +525,8 @@ export const TRANSLATIONS: Record<SupportedLocale, UiCopy> = {
       articleCtaButton: "Descargar Memorialo para Android",
       categories: {
         "habit-science": "Ciencia de Hábitos",
+        memory: "Memoria y Aprendizaje",
+        methodologies: "Metodologías",
         productivity: "Productividad",
         "career-growth": "Carrera Developer",
         guides: "Guías Memorialo",
@@ -728,6 +732,8 @@ export const TRANSLATIONS: Record<SupportedLocale, UiCopy> = {
       articleCtaButton: "Baixar Memorialo para Android",
       categories: {
         "habit-science": "Ciência dos Hábitos",
+        memory: "Memória e Aprendizagem",
+        methodologies: "Metodologias",
         productivity: "Produtividade",
         "career-growth": "Carreira Dev",
         guides: "Guias Memorialo",

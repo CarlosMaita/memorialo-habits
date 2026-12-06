@@ -1,0 +1,108 @@
+{
+  "name": "Memorialo SEO Blog — PT (Senior Copywriter Brasil & Portugal)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 2,
+              "triggerAtHour": 16
+            }
+          ]
+        }
+      },
+      "id": "trigger-pt",
+      "name": "A Cada 2 Dias (Brasil / Portugal)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://memorialo.com/api/v1/blog/posts?lang=pt&limit=50",
+        "options": {}
+      },
+      "id": "get-existing-pt",
+      "name": "Buscar Posts PT Existentes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4o-mini\",\n  \"response_format\": { \"type\": \"json_object\" },\n  \"temperature\": 0.7,\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Você é um Copywriter Sênior de SEO e Ciência Comportamental do Memorialo (app Android de hábitos baseado em Desejo, Hábito, Intensidade, Frequência e consolidação em 21 dias consecutivos). Escreva exclusivamente em português claro, fluido e natural para o público do Brasil e de Portugal, priorizando vocabulário acessível em ambos os países. Temas obrigatórios: formação de hábitos, memória e neuroplasticidade, repetição espaçada, metodologias práticas (Hábitos Atômicos, Empilhamento de Hábitos, Tiny Habits, Regra dos 21 dias consecutivos, foco e gestão de dopamina) e tendências atuais de produtividade e saúde mental. Nunca repita temas já publicados. Retorne APENAS JSON válido com as chaves: slug (kebab-case sem acentos), title (máx 68 caracteres, alto CTR), description (120-160 caracteres), category (uma de: habit-science, memory, methodologies, productivity, career-growth, guides), targetKeyword, tags (array de 3-5 strings), author ('Redação Memorialo'), contentMarkdown (1000-1400 palavras em Markdown limpo usando títulos ## e ###, exemplos práticos de saúde/idiomas/estudo, listas acionáveis e menção sutil ao mapa de 21 dias do Memorialo), faqs (array de 3 objetos com question e answer).\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Artigos PT já publicados (NÃO repetir estes temas): {{ ($json.posts || []).map(p => p.title).join(' | ') }}. Escolha um tema novo com alta intenção de busca no Brasil e em Portugal sobre hábitos, memória, metodologias para criar hábitos ou tendências atuais e escreva o JSON completo.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "llm-pt",
+      "name": "Senior Copywriter PT (BR/PT)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.choices[0].message.content;\nconst article = JSON.parse(raw);\nreturn [{ json: { lang: 'pt', status: 'PUBLISHED', ...article } }];"
+      },
+      "id": "parse-pt",
+      "name": "Parsear JSON Artigo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://memorialo.com/api/v1/blog/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-blog-api-key",
+              "value": "={{$env.MEMORIALO_BLOG_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "publish-pt",
+      "name": "Publicar no Memorialo (PT)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1160, 300]
+    }
+  ],
+  "connections": {
+    "A Cada 2 Dias (Brasil / Portugal)": { "main": [[{ "node": "Buscar Posts PT Existentes", "type": "main", "index": 0 }]] },
+    "Buscar Posts PT Existentes": { "main": [[{ "node": "Senior Copywriter PT (BR/PT)", "type": "main", "index": 0 }]] },
+    "Senior Copywriter PT (BR/PT)": { "main": [[{ "node": "Parsear JSON Artigo", "type": "main", "index": 0 }]] },
+    "Parsear JSON Artigo": { "main": [[{ "node": "Publicar no Memorialo (PT)", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

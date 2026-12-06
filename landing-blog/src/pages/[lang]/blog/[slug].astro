@@ -1,37 +1,35 @@
 ---
-import type { SupportedLocale } from "@memorialo/shared-contracts";
-import { getCollection, render } from "astro:content";
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@memorialo/shared-contracts";
+import { render } from "astro:content";
 import { getUiCopy } from "../../../i18n/translations";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import {
+  getUnifiedPostAndSiblings,
+  renderMarkdownWithHeadings,
+  type TocHeading,
+} from "../../../lib/blogStore";
 
-export const prerender = true;
+export const prerender = false;
 
-export async function getStaticPaths() {
-  const allPosts = await getCollection("blog");
-  return allPosts.map((post) => ({
-    params: {
-      lang: post.data.lang,
-      slug: post.data.slug,
-    },
-    props: {
-      post,
-      allPosts,
-    },
-  }));
+const rawLang = Astro.params.lang ?? "";
+const slug = Astro.params.slug ?? "";
+if (!SUPPORTED_LOCALES.includes(rawLang as SupportedLocale) || !slug) {
+  return new Response("Not Found", { status: 404 });
 }
 
-const { post, allPosts } = Astro.props;
-const lang = post.data.lang as SupportedLocale;
+const lang = rawLang as SupportedLocale;
+const { post, siblings } = await getUnifiedPostAndSiblings(lang, slug);
+if (!post) {
+  return new Response("Not Found", { status: 404 });
+}
+
 const copy = getUiCopy(lang);
-const { Content, headings } = await render(post);
-
 const siteBase = (Astro.site?.toString() ?? "https://memorialo.com").replace(/\/$/, "");
-const canonicalUrl = `${siteBase}/${lang}/blog/${post.data.slug}/`;
+const canonicalUrl = `${siteBase}/${lang}/blog/${post.slug}/`;
 
-const siblings = allPosts.filter((p) => p.data.translationKey === post.data.translationKey);
 const findUrlForLocale = (targetLang: SupportedLocale): string => {
-  const match = siblings.find((s) => s.data.lang === targetLang);
-  return match ? `${siteBase}/${targetLang}/blog/${match.data.slug}/` : `${siteBase}/${targetLang}/blog/`;
+  const match = siblings.find((s) => s.lang === targetLang);
+  return match ? `${siteBase}/${targetLang}/blog/${match.slug}/` : `${siteBase}/${targetLang}/blog/`;
 };
 
 const alternateUrls: Record<SupportedLocale, string> = {
@@ -40,6 +38,22 @@ const alternateUrls: Record<SupportedLocale, string> = {
   pt: findUrlForLocale("pt"),
 };
 
+const hasSiblingTranslations = siblings.some((s) => s.lang !== lang);
+
+let MdxContent: any = null;
+let renderedHtml = "";
+let tocHeadings: TocHeading[] = [];
+
+if (post.source === "mdx" && post.mdxEntry) {
+  const rendered = await render(post.mdxEntry);
+  MdxContent = rendered.Content;
+  tocHeadings = rendered.headings.filter((h) => h.depth === 2 || h.depth === 3);
+} else {
+  const rendered = renderMarkdownWithHeadings(post.contentMarkdown ?? "");
+  renderedHtml = rendered.html;
+  tocHeadings = rendered.headings;
+}
+
 const playStoreUrl =
   import.meta.env.PUBLIC_PLAY_STORE_URL ?? "/downloads/memorialo-demo.apk";
 
@@ -47,15 +61,15 @@ const jsonLd: Array<Record<string, unknown>> = [
   {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    headline: post.data.title,
-    description: post.data.description,
-    datePublished: post.data.pubDate.toISOString(),
-    dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+    headline: post.title,
+    description: post.description,
+    datePublished: post.pubDate.toISOString(),
+    dateModified: (post.updatedDate ?? post.pubDate).toISOString(),
     inLanguage: lang,
-    keywords: post.data.tags.join(", "),
+    keywords: post.tags.join(", "),
     author: {
       "@type": "Organization",
-      name: post.data.author,
+      name: post.author,
     },
     publisher: {
       "@type": "Organization",
@@ -70,16 +84,16 @@ const jsonLd: Array<Record<string, unknown>> = [
     itemListElement: [
       { "@type": "ListItem", position: 1, name: copy.blogPage.breadcrumbHome, item: `${siteBase}/${lang}/` },
       { "@type": "ListItem", position: 2, name: copy.blogPage.breadcrumbBlog, item: `${siteBase}/${lang}/blog/` },
-      { "@type": "ListItem", position: 3, name: post.data.title, item: canonicalUrl },
+      { "@type": "ListItem", position: 3, name: post.title, item: canonicalUrl },
     ],
   },
 ];
 
-if (post.data.faqs && post.data.faqs.length > 0) {
+if (post.faqs.length > 0) {
   jsonLd.push({
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: post.data.faqs.map((f) => ({
+    mainEntity: post.faqs.map((f) => ({
       "@type": "Question",
       name: f.question,
       acceptedAnswer: {
@@ -89,14 +103,12 @@ if (post.data.faqs && post.data.faqs.length > 0) {
     })),
   });
 }
-
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 <BaseLayout
   lang={lang}
-  title={`${post.data.title} — Memorialo`}
-  description={post.data.description}
+  title={`${post.title} — Memorialo`}
+  description={post.description}
   canonicalUrl={canonicalUrl}
   alternateUrls={alternateUrls}
   jsonLd={jsonLd}
@@ -106,61 +118,56 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
       <nav aria-label="Breadcrumb" style="font-size:0.875rem; color:var(--ink-muted); margin-bottom:1.25rem;">
         <a href={`/${lang}/`}>{copy.blogPage.breadcrumbHome}</a> /{" "}
         <a href={`/${lang}/blog/`}>{copy.blogPage.breadcrumbBlog}</a> /{" "}
-        <span>{post.data.title}</span>
+        <span>{post.title}</span>
       </nav>
 
       <header style="max-width:780px; margin-bottom:2rem;">
         <div style="font-family:var(--font-mono); font-size:0.8rem; color:var(--accent-forest); font-weight:600; margin-bottom:0.6rem;">
-          {copy.blogPage.categories[post.data.category]} · {post.data.readingTimeMinutes}{" "}
-          {copy.blogPreview.minRead} · {post.data.pubDate.toISOString().slice(0, 10)}
+          {copy.blogPage.categories[post.category] ?? post.category} · {post.readingTimeMinutes}{" "}
+          {copy.blogPreview.minRead} · {post.pubDate.toISOString().slice(0, 10)}
         </div>
-        <h1 style="font-size: clamp(1.9rem, 3.8vw, 2.75rem);">{post.data.title}</h1>
-        <p style="font-size:1.1rem; color:var(--ink-secondary);">{post.data.description}</p>
+        <h1 style="font-size: clamp(1.9rem, 3.8vw, 2.75rem);">{post.title}</h1>
+        <p style="font-size:1.1rem; color:var(--ink-secondary);">{post.description}</p>
 
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.65rem; font-size:0.85rem; color:var(--ink-muted);">
-          <span>{copy.blogPage.availableIn}</span>
-          <a
-            href={new URL(alternateUrls.en).pathname}
-            style={`font-weight:${lang === "en" ? "700" : "500"}; color:${lang === "en" ? "var(--accent-forest)" : "inherit"};`}
-            onclick="document.cookie='memorialo_locale=en; Path=/; Max-Age=31536000; SameSite=Lax';"
-          >
-            English
-          </a>
-          <span>·</span>
-          <a
-            href={new URL(alternateUrls.es).pathname}
-            style={`font-weight:${lang === "es" ? "700" : "500"}; color:${lang === "es" ? "var(--accent-forest)" : "inherit"};`}
-            onclick="document.cookie='memorialo_locale=es; Path=/; Max-Age=31536000; SameSite=Lax';"
-          >
-            Español
-          </a>
-          <span>·</span>
-          <a
-            href={new URL(alternateUrls.pt).pathname}
-            style={`font-weight:${lang === "pt" ? "700" : "500"}; color:${lang === "pt" ? "var(--accent-forest)" : "inherit"};`}
-            onclick="document.cookie='memorialo_locale=pt; Path=/; Max-Age=31536000; SameSite=Lax';"
-          >
-            Português
-          </a>
-        </div>
+        {
+          hasSiblingTranslations && (
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.65rem; font-size:0.85rem; color:var(--ink-muted);">
+              <span>{copy.blogPage.availableIn}</span>
+              {siblings.map((sib, idx) => (
+                <>
+                  {idx > 0 && <span>·</span>}
+                  <a
+                    href={`/${sib.lang}/blog/${sib.slug}/`}
+                    style={`font-weight:${lang === sib.lang ? "700" : "500"}; color:${lang === sib.lang ? "var(--accent-forest)" : "inherit"};`}
+                    onclick={`document.cookie='memorialo_locale=${sib.lang}; Path=/; Max-Age=31536000; SameSite=Lax';`}
+                  >
+                    {sib.lang === "en" ? "English" : sib.lang === "es" ? "Español" : "Português"}
+                  </a>
+                </>
+              ))}
+            </div>
+          )
+        }
       </header>
 
       <div class="blog-article-layout">
-        <aside class="toc-box">
-          <strong style="font-family:var(--font-display); font-size:0.9rem;">{copy.blogPage.tocTitle}</strong>
-          <ul>
-            {
-              tocHeadings.map((h) => (
-                <li style={`padding-left:${h.depth === 3 ? "0.75rem" : "0"};`}>
-                  <a href={`#${h.slug}`}>{h.text}</a>
-                </li>
-              ))
-            }
-          </ul>
-        </aside>
+        {
+          tocHeadings.length > 0 && (
+            <aside class="toc-box">
+              <strong style="font-family:var(--font-display); font-size:0.9rem;">{copy.blogPage.tocTitle}</strong>
+              <ul>
+                {tocHeadings.map((h) => (
+                  <li style={`padding-left:${h.depth === 3 ? "0.75rem" : "0"};`}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )
+        }
 
         <article class="prose">
-          <Content />
+          {MdxContent ? <MdxContent /> : <div set:html={renderedHtml} />}
 
           <div
             style="margin-top:2.25rem; padding:1.5rem; background:var(--accent-tint); border:1px solid var(--accent-emerald); border-radius:var(--radius-md);"
@@ -173,11 +180,11 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
           </div>
 
           {
-            post.data.faqs && post.data.faqs.length > 0 && (
+            post.faqs.length > 0 && (
               <div style="margin-top:2rem;">
                 <h2>{copy.faq.heading}</h2>
                 <div class="faq-list" style="margin-top:1rem;">
-                  {post.data.faqs.map((item) => (
+                  {post.faqs.map((item) => (
                     <details class="faq-item">
                       <summary>{item.question}</summary>
                       <p style="margin:0.75rem 0 0; font-size:0.94rem;">{item.answer}</p>

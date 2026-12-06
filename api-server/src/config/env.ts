@@ -11,6 +11,7 @@ export interface AppEnv {
   googlePlayPackageName: string;
   resendApiKey: string;
   emailFrom: string;
+  blogApiKey: string;
 }
 
 export function loadEnv(overrides: Partial<AppEnv> = {}): AppEnv {
@@ -48,5 +49,6 @@ export function loadEnv(overrides: Partial<AppEnv> = {}): AppEnv {
       overrides.emailFrom ??
       process.env.EMAIL_FROM ??
       "Memorialo <no-reply@memorialo.com>",
+    blogApiKey: overrides.blogApiKey ?? process.env.BLOG_API_KEY ?? "",
   };
 }

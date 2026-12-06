@@ -1,0 +1,108 @@
+{
+  "name": "Memorialo SEO Blog — EN (US Senior Copywriter)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 2,
+              "triggerAtHour": 14
+            }
+          ]
+        }
+      },
+      "id": "trigger-en",
+      "name": "Every 2 Days (US Morning)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://memorialo.com/api/v1/blog/posts?lang=en&limit=50",
+        "options": {}
+      },
+      "id": "get-existing-en",
+      "name": "Get Existing EN Posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{$env.OPENAI_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4o-mini\",\n  \"response_format\": { \"type\": \"json_object\" },\n  \"temperature\": 0.7,\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a Senior US SEO Copywriter & Behavioral Science Editor for Memorialo (an Android habit builder app built around Desire, Habit, Intensity, Frequency, and a 21-day consecutive consolidation map). Write exclusively in natural, authoritative American English targeting US readers searching for habit formation, memory & cognitive retention, spaced repetition, habit methodologies (Habit Stacking, Tiny Habits, Atomic Habits, Implementation Intentions, 21-Day Consolidation, Dopamine Management), and current productivity trends. Never duplicate existing titles. Return ONLY valid JSON with keys: slug (kebab-case ASCII), title (max 68 chars, high CTR), description (120-160 chars), category (one of: habit-science, memory, methodologies, productivity, career-growth, guides), targetKeyword, tags (array of 3-5 strings), author ('Memorialo Editorial US'), contentMarkdown (1000-1400 words in clean Markdown using ## and ### headings, practical frameworks, science-backed insights, bullet lists, and a subtle natural mention of Memorialo's 21-day consecutive map without sounding salesy), faqs (array of 3 objects with question and answer).\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Existing published EN titles (DO NOT repeat these topics): {{ ($json.posts || []).map(p => p.title).join(' | ') }}. Pick a fresh, high-intent US SEO topic about habits, memory, habit-building methodologies, or current behavioral science trends and write the full article JSON.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "llm-en",
+      "name": "Senior Copywriter EN (US)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.choices[0].message.content;\nconst article = JSON.parse(raw);\nreturn [{ json: { lang: 'en', status: 'PUBLISHED', ...article } }];"
+      },
+      "id": "parse-en",
+      "name": "Parse Article JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://memorialo.com/api/v1/blog/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-blog-api-key",
+              "value": "={{$env.MEMORIALO_BLOG_API_KEY}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "publish-en",
+      "name": "Publish to Memorialo (EN)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1160, 300]
+    }
+  ],
+  "connections": {
+    "Every 2 Days (US Morning)": { "main": [[{ "node": "Get Existing EN Posts", "type": "main", "index": 0 }]] },
+    "Get Existing EN Posts": { "main": [[{ "node": "Senior Copywriter EN (US)", "type": "main", "index": 0 }]] },
+    "Senior Copywriter EN (US)": { "main": [[{ "node": "Parse Article JSON", "type": "main", "index": 0 }]] },
+    "Parse Article JSON": { "main": [[{ "node": "Publish to Memorialo (EN)", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

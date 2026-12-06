@@ -6,6 +6,7 @@ import { loadEnv, type AppEnv } from "./config/env.js";
 import type { MemorialoDb } from "./db/client.js";
 import { ConsoleEmailSender, ResendEmailSender, type EmailSender } from "./i18n/emails.js";
 import { registerAuthRoutes } from "./modules/auth/auth.routes.js";
+import { registerBlogRoutes } from "./modules/blog/blog.routes.js";
 import { registerMonetizationRoutes } from "./modules/monetization/monetization.routes.js";
 import { registerSyncRoutes } from "./modules/sync/sync.routes.js";
 
@@ -45,6 +46,7 @@ export async function createApp(options: CreateAppOptions): Promise<FastifyInsta
   }));
 
   await registerAuthRoutes(app, { db: options.db, env, emailSender });
+  await registerBlogRoutes(app, { db: options.db, env });
   await registerSyncRoutes(app, { db: options.db, env });
   await registerMonetizationRoutes(app, { db: options.db, env });
 

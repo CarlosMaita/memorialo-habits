@@ -1,18 +1,17 @@
 ---
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@memorialo/shared-contracts";
-import { getCollection } from "astro:content";
 import { getUiCopy } from "../../../i18n/translations";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { getUnifiedPostsByLang } from "../../../lib/blogStore";
 
-export const prerender = true;
+export const prerender = false;
 
-export function getStaticPaths() {
-  return SUPPORTED_LOCALES.map((lang) => ({
-    params: { lang },
-  }));
+const rawLang = Astro.params.lang ?? "";
+if (!SUPPORTED_LOCALES.includes(rawLang as SupportedLocale)) {
+  return new Response("Not Found", { status: 404 });
 }
 
-const lang = Astro.params.lang as SupportedLocale;
+const lang = rawLang as SupportedLocale;
 const copy = getUiCopy(lang);
 const siteBase = (Astro.site?.toString() ?? "https://memorialo.com").replace(/\/$/, "");
 const canonicalUrl = `${siteBase}/${lang}/blog/`;
@@ -23,9 +22,7 @@ const alternateUrls: Record<SupportedLocale, string> = {
   pt: `${siteBase}/pt/blog/`,
 };
 
-const posts = (await getCollection("blog", ({ data }) => data.lang === lang)).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = await getUnifiedPostsByLang(lang);
 
 const jsonLd = [
   {
@@ -63,19 +60,19 @@ const jsonLd = [
           posts.map((post) => (
             <article class="card" style="display:flex; flex-direction:column;">
               <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent-forest); font-weight:600; margin-bottom:0.6rem;">
-                {copy.blogPage.categories[post.data.category]} · {post.data.readingTimeMinutes}{" "}
+                {copy.blogPage.categories[post.category] ?? post.category} · {post.readingTimeMinutes}{" "}
                 {copy.blogPreview.minRead}
               </div>
               <h2 style="font-size:1.22rem;">
-                <a href={`/${lang}/blog/${post.data.slug}/`}>{post.data.title}</a>
+                <a href={`/${lang}/blog/${post.slug}/`}>{post.title}</a>
               </h2>
-              <p style="font-size:0.94rem; flex:1;">{post.data.description}</p>
+              <p style="font-size:0.94rem; flex:1;">{post.description}</p>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem; font-size:0.85rem;">
-                <time datetime={post.data.pubDate.toISOString()}>
-                  {post.data.pubDate.toISOString().slice(0, 10)}
+                <time datetime={post.pubDate.toISOString()}>
+                  {post.pubDate.toISOString().slice(0, 10)}
                 </time>
                 <a
-                  href={`/${lang}/blog/${post.data.slug}/`}
+                  href={`/${lang}/blog/${post.slug}/`}
                   style="font-weight:600; color:var(--accent-forest);"
                 >
                   {copy.blogPreview.readArticle} →
