@@ -12,7 +12,7 @@ sealed class AccessDecision {
 }
 
 object MonetizationPolicy {
-    const val FREE_ACTIVE_HABITS_LIMIT = 2
+    const val FREE_ACTIVE_HABITS_LIMIT = 0
     const val WEEK_WINDOW_DAYS = 6L
     const val WEEK_UNLOCK_DURATION_MS = 15L * 60L * 1000L
     const val PRO_MONTHLY_USD = 2.99
@@ -36,6 +36,24 @@ object MonetizationPolicy {
             return AccessDecision.AllowedWithCredit(state.extraHabitCredits - 1)
         }
         return AccessDecision.RequiresRewardedAd(RewardedActionType.CREATE_EXTRA_HABIT)
+    }
+
+    fun evaluateViewStats(
+        state: LocalAppState,
+        nowEpochMs: Long,
+    ): AccessDecision {
+        if (isProActive(state, nowEpochMs)) return AccessDecision.AllowedPro
+        return AccessDecision.RequiresRewardedAd(RewardedActionType.VIEW_STATS)
+    }
+
+    fun evaluateFirstDailyLog(
+        alreadyWatchedToday: Boolean,
+        state: LocalAppState,
+        nowEpochMs: Long,
+    ): AccessDecision {
+        if (isProActive(state, nowEpochMs)) return AccessDecision.AllowedPro
+        if (alreadyWatchedToday) return AccessDecision.AllowedFree
+        return AccessDecision.RequiresRewardedAd(RewardedActionType.FIRST_DAILY_LOG)
     }
 
     fun evaluateEditDateLog(

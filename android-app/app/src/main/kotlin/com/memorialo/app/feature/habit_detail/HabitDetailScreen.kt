@@ -102,6 +102,8 @@ fun HabitDetailScreen(
     val appState by container.repository.observeAppState().collectAsStateWithLifecycle(initialValue = null)
 
     var showFreezePrompt by remember { mutableStateOf(false) }
+    var showStatsAdPrompt by remember { mutableStateOf(false) }
+    var pendingFirstLogValue by remember { mutableStateOf<Int?>(null) }
     var showArchiveConfirm by remember { mutableStateOf(false) }
     var showManualDialog by remember { mutableStateOf(false) }
     var syncStatusRes by remember { mutableStateOf<Int?>(null) }
@@ -160,7 +162,7 @@ fun HabitDetailScreen(
         UnlockSource.LIVE
     }
 
-    fun commitDisplayAchievement(newValue: Int) {
+    fun performCommitAchievement(newValue: Int) {
         val clamped = newValue.coerceAtLeast(0)
         val totalToStore = if (isTimeHabit) clamped * 60 else clamped
         val reachedGoal = clamped >= maxDisplay && loggedDisplay < maxDisplay
@@ -177,6 +179,25 @@ fun HabitDetailScreen(
                 celebrationKey += 1
             }
         }
+    }
+
+    fun commitDisplayAchievement(newValue: Int) {
+        val clamped = newValue.coerceAtLeast(0)
+        val state = appState
+        if (clamped > 0 && !isPastDay && state != null) {
+            val alreadyWatched = container.adMobManager.hasWatchedFirstDailyLogAdToday(today.toString())
+            val decision = MonetizationPolicy.evaluateFirstDailyLog(
+                alreadyWatchedToday = alreadyWatched,
+                state = state,
+                nowEpochMs = container.timeProvider.nowEpochMs(),
+            )
+            if (decision is AccessDecision.RequiresRewardedAd) {
+                previewDisplay = loggedDisplay
+                pendingFirstLogValue = clamped
+                return
+            }
+        }
+        performCommitAchievement(clamped)
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -405,54 +426,104 @@ fun HabitDetailScreen(
                             }
                         }
 
-                        Row(
+                        OutlinedButton(
+                            onClick = {
+                                val state = appState
+                                if (state == null) {
+                                    onOpenStats()
+                                    return@OutlinedButton
+                                }
+                                when (
+                                    MonetizationPolicy.evaluateViewStats(
+                                        state,
+                                        container.timeProvider.nowEpochMs(),
+                                    )
+                                ) {
+                                    AccessDecision.AllowedPro,
+                                    AccessDecision.AllowedFree,
+                                    is AccessDecision.AllowedWithCredit,
+                                    -> onOpenStats()
+                                    is AccessDecision.RequiresRewardedAd -> showStatsAdPrompt = true
+                                    AccessDecision.RequiresProSubscription -> {
+                                        if (com.memorialo.app.BuildConfig.PRO_PLANS_ENABLED) onOpenPaywall()
+                                    }
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(
+                                imageVector = MemorialoIcons.BarChart,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.action_stats))
+                        }
+                    }
+                }
+
+                // Dedicated Streak Protection (Freeze Streak) container
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            OutlinedButton(
-                                onClick = {
-                                    val state = appState ?: return@OutlinedButton
-                                    when (
-                                        MonetizationPolicy.evaluateFreezeStreak(
-                                            state,
-                                            container.timeProvider.nowEpochMs(),
-                                        )
-                                    ) {
-                                        AccessDecision.AllowedPro -> {
-                                            scope.launch {
-                                                container.repository.freezeStreak(
-                                                    habitId = currentHabit.id,
-                                                    frozenDate = today,
-                                                    fundingSource = "PRO_QUOTA",
-                                                )
-                                            }
+                            Icon(
+                                imageVector = MemorialoIcons.Snowflake,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.streak_protection_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.streak_protection_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        OutlinedButton(
+                            onClick = {
+                                val state = appState ?: return@OutlinedButton
+                                when (
+                                    MonetizationPolicy.evaluateFreezeStreak(
+                                        state,
+                                        container.timeProvider.nowEpochMs(),
+                                    )
+                                ) {
+                                    AccessDecision.AllowedPro -> {
+                                        scope.launch {
+                                            container.repository.freezeStreak(
+                                                habitId = currentHabit.id,
+                                                frozenDate = today,
+                                                fundingSource = "PRO_QUOTA",
+                                            )
                                         }
-                                        is AccessDecision.RequiresRewardedAd -> showFreezePrompt = true
-                                        else -> showFreezePrompt = true
                                     }
-                                },
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Icon(
-                                    imageVector = MemorialoIcons.Snowflake,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.action_freeze_streak))
-                            }
-                            OutlinedButton(
-                                onClick = onOpenStats,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Icon(
-                                    imageVector = MemorialoIcons.BarChart,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(R.string.action_stats))
-                            }
+                                    is AccessDecision.RequiresRewardedAd -> showFreezePrompt = true
+                                    else -> showFreezePrompt = true
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(
+                                imageVector = MemorialoIcons.Snowflake,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.action_freeze_streak))
                         }
                     }
                 }
@@ -715,6 +786,82 @@ fun HabitDetailScreen(
                     ) {
                         Text(stringResource(R.string.action_cancel))
                     }
+                }
+            },
+        )
+    }
+
+    if (showStatsAdPrompt) {
+        AlertDialog(
+            onDismissRequest = { showStatsAdPrompt = false },
+            title = { Text(stringResource(R.string.ad_gate_stats_title)) },
+            text = { Text(stringResource(R.string.ad_gate_stats_body)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val state = appState
+                        if (activity != null && state != null) {
+                            container.adMobManager.showRewardedVideo(
+                                activity = activity,
+                                actionType = RewardedActionType.VIEW_STATS,
+                                userId = state.loggedInUserId,
+                                deviceId = state.localDeviceId,
+                                onEarned = {
+                                    showStatsAdPrompt = false
+                                    onOpenStats()
+                                },
+                                onDismissedWithoutReward = { showStatsAdPrompt = false },
+                            )
+                        } else {
+                            showStatsAdPrompt = false
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.watch_rewarded_video))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showStatsAdPrompt = false }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+
+    val pendingValue = pendingFirstLogValue
+    if (pendingValue != null) {
+        AlertDialog(
+            onDismissRequest = { pendingFirstLogValue = null },
+            title = { Text(stringResource(R.string.ad_gate_first_log_title)) },
+            text = { Text(stringResource(R.string.ad_gate_first_log_body)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val state = appState
+                        if (activity != null && state != null) {
+                            container.adMobManager.showRewardedVideo(
+                                activity = activity,
+                                actionType = RewardedActionType.FIRST_DAILY_LOG,
+                                userId = state.loggedInUserId,
+                                deviceId = state.localDeviceId,
+                                onEarned = {
+                                    container.adMobManager.markFirstDailyLogAdWatched(today.toString())
+                                    pendingFirstLogValue = null
+                                    performCommitAchievement(pendingValue)
+                                },
+                                onDismissedWithoutReward = { pendingFirstLogValue = null },
+                            )
+                        } else {
+                            pendingFirstLogValue = null
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.watch_rewarded_video))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingFirstLogValue = null }) {
+                    Text(stringResource(R.string.action_cancel))
                 }
             },
         )

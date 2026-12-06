@@ -199,4 +199,10 @@
     <string name="archived_history_empty_title">Nenhum hábito arquivado</string>
     <string name="archived_history_empty_body">Os hábitos arquivados ficam salvos aqui com todo o seu histórico e ofensivas.</string>
     <string name="action_cancel">Cancelar</string>
+    <string name="ad_gate_stats_title">Ver Estatísticas do Hábito</string>
+    <string name="ad_gate_stats_body">Assista a um vídeo curto para abrir as estatísticas e tendências do seu hábito.</string>
+    <string name="ad_gate_first_log_title">Complete sua primeira conquista do dia</string>
+    <string name="ad_gate_first_log_body">Assista a um vídeo curto para registrar sua primeira conquista de hoje e manter o Memorialo gratuito.</string>
+    <string name="streak_protection_title">Proteção de Ofensiva</string>
+    <string name="streak_protection_body">Precisa de um dia de descanso? Congele hoje para manter sua sequência intacta.</string>
 </resources>

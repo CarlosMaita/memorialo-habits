@@ -199,4 +199,10 @@
     <string name="archived_history_empty_title">No archived habits yet</string>
     <string name="archived_history_empty_body">Habits you archive stay saved here with their full streak and consolidation history.</string>
     <string name="action_cancel">Cancel</string>
+    <string name="ad_gate_stats_title">Unlock Habit Statistics</string>
+    <string name="ad_gate_stats_body">Watch a short video to view your complete habit statistics and 8-week trends.</string>
+    <string name="ad_gate_first_log_title">Complete your first achievement today</string>
+    <string name="ad_gate_first_log_body">Watch a short video to record your first daily achievement and keep Memorialo 100% free.</string>
+    <string name="streak_protection_title">Streak Protection</string>
+    <string name="streak_protection_body">Need a rest day? Freeze today so your consecutive streak stays safe.</string>
 </resources>

@@ -32,6 +32,8 @@ enum class RewardedActionType {
     CREATE_EXTRA_HABIT,
     UNLOCK_WEEK_LOGS,
     FREEZE_STREAK,
+    VIEW_STATS,
+    FIRST_DAILY_LOG,
 }
 
 enum class ActiveTimerStatus {

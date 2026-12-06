@@ -699,8 +699,10 @@ class HabitRepository(
                     weekEditUnlockedUntilMs = nowMs + MonetizationPolicy.WEEK_UNLOCK_DURATION_MS,
                     updatedAtMs = nowMs,
                 )
-            RewardedActionType.FREEZE_STREAK ->
-                curr.copy(updatedAtMs = nowMs)
+            RewardedActionType.FREEZE_STREAK,
+            RewardedActionType.VIEW_STATS,
+            RewardedActionType.FIRST_DAILY_LOG,
+            -> curr.copy(updatedAtMs = nowMs)
         }
         if (state.loggedInUserId != null || updated != curr) {
             appStateDao.upsert(updated)

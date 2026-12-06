@@ -41,11 +41,25 @@ class MonetizationPolicyTest {
         assertEquals(30, MonetizationPolicy.PRO_YEARLY_DISCOUNT_PCT)
 
         val free = baseState()
-        assertEquals(AccessDecision.AllowedFree, MonetizationPolicy.evaluateCreateHabit(0, free, now))
-        assertEquals(AccessDecision.AllowedFree, MonetizationPolicy.evaluateCreateHabit(1, free, now))
+        assertEquals(
+            AccessDecision.RequiresRewardedAd(RewardedActionType.CREATE_EXTRA_HABIT),
+            MonetizationPolicy.evaluateCreateHabit(0, free, now),
+        )
         assertEquals(
             AccessDecision.RequiresRewardedAd(RewardedActionType.CREATE_EXTRA_HABIT),
             MonetizationPolicy.evaluateCreateHabit(2, free, now),
+        )
+        assertEquals(
+            AccessDecision.RequiresRewardedAd(RewardedActionType.VIEW_STATS),
+            MonetizationPolicy.evaluateViewStats(free, now),
+        )
+        assertEquals(
+            AccessDecision.RequiresRewardedAd(RewardedActionType.FIRST_DAILY_LOG),
+            MonetizationPolicy.evaluateFirstDailyLog(alreadyWatchedToday = false, state = free, nowEpochMs = now),
+        )
+        assertEquals(
+            AccessDecision.AllowedFree,
+            MonetizationPolicy.evaluateFirstDailyLog(alreadyWatchedToday = true, state = free, nowEpochMs = now),
         )
 
         val withCredit = baseState(extraCredits = 1)

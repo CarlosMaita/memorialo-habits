@@ -21,6 +21,18 @@ class AdMobRewardedManager(private val appContext: Context) {
     @Volatile
     private var preloadedAd: RewardedAd? = null
 
+    private val adPrefs by lazy {
+        appContext.getSharedPreferences(AD_PREFS_NAME, Context.MODE_PRIVATE)
+    }
+
+    fun hasWatchedFirstDailyLogAdToday(dateIso: String): Boolean {
+        return adPrefs.getString(KEY_LAST_FIRST_LOG_AD_DATE, null) == dateIso
+    }
+
+    fun markFirstDailyLogAdWatched(dateIso: String) {
+        adPrefs.edit().putString(KEY_LAST_FIRST_LOG_AD_DATE, dateIso).apply()
+    }
+
     fun initializeAndPreload() {
         if (!initialized) {
             initialized = true
@@ -116,6 +128,8 @@ class AdMobRewardedManager(private val appContext: Context) {
     }
 
     companion object {
+        private const val AD_PREFS_NAME = "memorialo_ad_prefs"
+        private const val KEY_LAST_FIRST_LOG_AD_DATE = "last_first_log_ad_date"
         // Google Official AdMob Test Rewarded Video Unit ID
         const val TEST_REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"
     }

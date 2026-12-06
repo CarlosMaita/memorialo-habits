@@ -199,4 +199,10 @@
     <string name="archived_history_empty_title">Sin hábitos archivados</string>
     <string name="archived_history_empty_body">Los hábitos que archives se guardarán aquí con todo su historial y rachas.</string>
     <string name="action_cancel">Cancelar</string>
+    <string name="ad_gate_stats_title">Ver Estadísticas del Hábito</string>
+    <string name="ad_gate_stats_body">Mira un video corto para desbloquear las estadísticas y tendencias de tu hábito.</string>
+    <string name="ad_gate_first_log_title">Completa tu primer logro del día</string>
+    <string name="ad_gate_first_log_body">Mira un video corto para guardar tu primer logro de hoy y mantener Memorialo 100% gratis.</string>
+    <string name="streak_protection_title">Protección de Racha</string>
+    <string name="streak_protection_body">¿Necesitas un día de descanso? Congela hoy para no perder tu racha consecutiva.</string>
 </resources>

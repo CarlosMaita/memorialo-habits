@@ -323,7 +323,26 @@ fun HomeScreen(
                                 textAlign = TextAlign.Center,
                             )
                             Spacer(Modifier.height(16.dp))
-                            Button(onClick = onCreateHabit) {
+                            Button(
+                                onClick = {
+                                    val state = appState ?: return@Button
+                                    val decision = MonetizationPolicy.evaluateCreateHabit(
+                                        habits.size,
+                                        state,
+                                        container.timeProvider.nowEpochMs(),
+                                    )
+                                    when (decision) {
+                                        is AccessDecision.AllowedFree,
+                                        is AccessDecision.AllowedPro,
+                                        is AccessDecision.AllowedWithCredit,
+                                        -> onCreateHabit()
+                                        is AccessDecision.RequiresRewardedAd -> pendingAdGate = decision.actionType
+                                        AccessDecision.RequiresProSubscription -> {
+                                            if (com.memorialo.app.BuildConfig.PRO_PLANS_ENABLED) onOpenPaywall()
+                                        }
+                                    }
+                                },
+                            ) {
                                 Icon(
                                     imageVector = MemorialoIcons.Add,
                                     contentDescription = null,
@@ -360,11 +379,15 @@ fun HomeScreen(
             RewardedActionType.CREATE_EXTRA_HABIT -> R.string.ad_gate_extra_habit_title
             RewardedActionType.UNLOCK_WEEK_LOGS -> R.string.ad_gate_week_title
             RewardedActionType.FREEZE_STREAK -> R.string.ad_gate_freeze_title
+            RewardedActionType.VIEW_STATS -> R.string.ad_gate_stats_title
+            RewardedActionType.FIRST_DAILY_LOG -> R.string.ad_gate_first_log_title
         }
         val bodyRes = when (activeGate) {
             RewardedActionType.CREATE_EXTRA_HABIT -> R.string.ad_gate_extra_habit_body
             RewardedActionType.UNLOCK_WEEK_LOGS -> R.string.ad_gate_week_body
             RewardedActionType.FREEZE_STREAK -> R.string.ad_gate_freeze_body
+            RewardedActionType.VIEW_STATS -> R.string.ad_gate_stats_body
+            RewardedActionType.FIRST_DAILY_LOG -> R.string.ad_gate_first_log_body
         }
         AlertDialog(
             onDismissRequest = {
