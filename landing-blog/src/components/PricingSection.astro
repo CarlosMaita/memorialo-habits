@@ -10,6 +10,8 @@ const { lang } = Astro.props;
 const copy = getUiCopy(lang);
 const playStoreUrl =
   import.meta.env.PUBLIC_PLAY_STORE_URL ?? "/downloads/memorialo-demo.apk";
+const activeNowBadge =
+  lang === "es" ? "Disponible hoy" : lang === "pt" ? "Disponível hoje" : "Available now";
 ---
 
 <section id="pricing" class="section">
@@ -19,113 +21,72 @@ const playStoreUrl =
       <p>{copy.pricing.subheading}</p>
     </div>
 
-    <div class="billing-toggle" role="group" aria-label={copy.pricing.heading}>
-      <button type="button" class="billing-btn" id="bill-monthly-btn">
-        {copy.pricing.monthlyLabel}
-      </button>
-      <button type="button" class="billing-btn is-active" id="bill-yearly-btn">
-        {copy.pricing.yearlyLabel}
-        <span class="save-tag">{copy.pricing.saveBadge}</span>
-      </button>
-    </div>
-
     <div class="pricing-grid">
-      <article class="pricing-card">
-        <h3>{copy.pricing.freeTitle}</h3>
-        <p style="font-size:0.93rem;">{copy.pricing.freeSubtitle}</p>
+      <article class="pricing-card is-pro">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <h3 style="margin:0;">{copy.pricing.freeTitle}</h3>
+          <span class="save-tag">{activeNowBadge}</span>
+        </div>
+        <p style="font-size:0.93rem; margin-top:0.5rem;">{copy.pricing.freeSubtitle}</p>
         <div class="price-figure">
           {copy.pricing.freePrice}
         </div>
-        <div style="font-size:0.82rem; color:var(--ink-muted); min-height: 1.4rem;">
-          Android · Offline-first
+        <div style="font-size:0.82rem; color:var(--accent-forest); font-weight:600; min-height: 1.4rem;">
+          Android · Offline-first · AdMob
         </div>
         <ul class="feature-list">
           {copy.pricing.freeFeatures.map((feat) => <li>{feat}</li>)}
         </ul>
-        <a href={playStoreUrl} class="btn btn-secondary" rel="noopener">
+        <a href={playStoreUrl} class="btn btn-primary" rel="noopener">
           {copy.pricing.freeCta}
         </a>
       </article>
 
-      <article class="pricing-card is-pro">
+      <article class="pricing-card" style="opacity: 0.82;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
           <h3 style="margin:0;">{copy.pricing.proTitle}</h3>
-          <span class="save-tag">{copy.pricing.saveBadge}</span>
+          <span class="save-tag" style="background: var(--bg-subtle); color: var(--ink-muted);">
+            {copy.pricing.saveBadge}
+          </span>
         </div>
         <p style="font-size:0.93rem; margin-top:0.5rem;">{copy.pricing.proSubtitle}</p>
-        <div class="price-figure">
-          <span id="pro-price-value">${PRICING.yearlyUsd.toFixed(2)}</span>
-          <span class="price-period" id="pro-price-period">{copy.pricing.perYear}</span>
+        <div class="price-figure" style="color: var(--ink-muted);">
+          <span>${PRICING.yearlyUsd.toFixed(2)}</span>
+          <span class="price-period">{copy.pricing.perYear}</span>
         </div>
-        <div
-          id="pro-billing-note"
-          data-monthly-price={`$${PRICING.monthlyUsd.toFixed(2)}`}
-          data-yearly-price={`$${PRICING.yearlyUsd.toFixed(2)}`}
-          data-monthly-period={copy.pricing.perMonth}
-          data-yearly-period={copy.pricing.perYear}
-          data-monthly-note={copy.pricing.billedMonthlyNote}
-          data-yearly-note={copy.pricing.billedYearlyNote}
-          style="font-size:0.82rem; color:var(--accent-forest); font-weight:600; min-height: 1.4rem;"
-        >
+        <div style="font-size:0.82rem; color:var(--ink-muted); font-weight:600; min-height: 1.4rem;">
           {copy.pricing.billedYearlyNote}
         </div>
         <ul class="feature-list">
           {copy.pricing.proFeatures.map((feat) => <li>{feat}</li>)}
         </ul>
-        <a href={playStoreUrl} class="btn btn-primary" rel="noopener">
+        <button type="button" class="btn btn-secondary" disabled style="opacity: 0.7; cursor: not-allowed;">
           {copy.pricing.proCta}
-        </a>
+        </button>
       </article>
 
-      <article class="pricing-card">
+      <article class="pricing-card" style="opacity: 0.82;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
           <h3 style="margin:0;">{copy.pricing.biennialTitle}</h3>
-          <span class="save-tag">{copy.pricing.biennialBadge}</span>
+          <span class="save-tag" style="background: var(--bg-subtle); color: var(--ink-muted);">
+            {copy.pricing.biennialBadge}
+          </span>
         </div>
         <p style="font-size:0.93rem; margin-top:0.5rem;">{copy.pricing.biennialSubtitle}</p>
-        <div class="price-figure">
-          <span>${PRICING.biennialUsd.toFixed(2)}</span>
+        <div class="price-figure" style="color: var(--ink-muted);">
+          <span>${PRICING.lifetimeUsd.toFixed(2)}</span>
           <span class="price-period">{copy.pricing.perTwoYears}</span>
         </div>
-        <div style="font-size:0.82rem; color:var(--accent-forest); font-weight:600; min-height: 1.4rem;">
+        <div style="font-size:0.82rem; color:var(--ink-muted); font-weight:600; min-height: 1.4rem;">
           {copy.pricing.billedBiennialNote}
         </div>
         <ul class="feature-list">
           {copy.pricing.biennialFeatures.map((feat) => <li>{feat}</li>)}
         </ul>
-        <a href={playStoreUrl} class="btn btn-secondary" rel="noopener">
+        <button type="button" class="btn btn-secondary" disabled style="opacity: 0.7; cursor: not-allowed;">
           {copy.pricing.biennialCta}
-        </a>
+        </button>
       </article>
     </div>
   </div>
 </section>
-
-<script is:inline>
-  document.addEventListener("DOMContentLoaded", () => {
-    const monthlyBtn = document.getElementById("bill-monthly-btn");
-    const yearlyBtn = document.getElementById("bill-yearly-btn");
-    const valEl = document.getElementById("pro-price-value");
-    const periodEl = document.getElementById("pro-price-period");
-    const noteEl = document.getElementById("pro-billing-note");
-
-    if (!monthlyBtn || !yearlyBtn || !valEl || !periodEl || !noteEl) return;
-
-    const setMode = (isYearly) => {
-      monthlyBtn.classList.toggle("is-active", !isYearly);
-      yearlyBtn.classList.toggle("is-active", isYearly);
-      valEl.textContent = isYearly
-        ? noteEl.getAttribute("data-yearly-price")
-        : noteEl.getAttribute("data-monthly-price");
-      periodEl.textContent = isYearly
-        ? noteEl.getAttribute("data-yearly-period")
-        : noteEl.getAttribute("data-monthly-period");
-      noteEl.textContent = isYearly
-        ? noteEl.getAttribute("data-yearly-note")
-        : noteEl.getAttribute("data-monthly-note");
-    };
-
-    monthlyBtn.addEventListener("click", () => setMode(false));
-    yearlyBtn.addEventListener("click", () => setMode(true));
-  });
-</script>
