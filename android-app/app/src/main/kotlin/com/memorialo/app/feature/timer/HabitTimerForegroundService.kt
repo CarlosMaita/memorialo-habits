@@ -15,6 +15,7 @@ import com.memorialo.app.MemorialoApp
 import com.memorialo.app.R
 import com.memorialo.app.domain.ActiveTimerStatus
 import com.memorialo.app.domain.TimerEngine
+import com.memorialo.app.feature.notifications.NotificationBrandHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -177,7 +178,9 @@ class HabitTimerForegroundService : Service() {
         }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification_memorialo)
+            .setColor(NotificationBrandHelper.CLASSIC_ACCENT_COLOR)
+            .setLargeIcon(NotificationBrandHelper.createClassicLogoBitmap())
             .setContentTitle(title)
             .setContentText(TimerEngine.formatDurationHms(elapsedSeconds))
             .setOngoing(!isPaused)

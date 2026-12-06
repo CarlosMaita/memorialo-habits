@@ -74,7 +74,9 @@ class HabitReminderReceiver : BroadcastReceiver() {
                         context,
                         HabitReminderScheduler.REMINDER_CHANNEL_ID,
                     )
-                        .setSmallIcon(R.drawable.ic_launcher_foreground)
+                        .setSmallIcon(R.drawable.ic_notification_memorialo)
+                        .setColor(NotificationBrandHelper.CLASSIC_ACCENT_COLOR)
+                        .setLargeIcon(NotificationBrandHelper.createClassicLogoBitmap())
                         .setContentTitle(habit.title)
                         .setContentText(bodyText)
                         .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
