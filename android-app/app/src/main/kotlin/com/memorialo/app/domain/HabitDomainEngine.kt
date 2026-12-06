@@ -63,15 +63,9 @@ object HabitDomainEngine {
         frequencyType: FrequencyType,
         frequencyValue: Int,
         logs: List<HabitDailyLog>,
+        today: LocalDate? = null,
     ): HabitMetricsCalculation {
         val sorted = logs.sortedBy { it.logDate }
-
-        var consolidated = 0
-        for (log in sorted) {
-            if (qualifiesFor21DayConsolidation(log.loggedIntensity, log.targetSnapshot, log.status)) {
-                consolidated += 1
-            }
-        }
 
         var runningStreak = 0
         var bestStreak = 0
@@ -129,14 +123,96 @@ object HabitDomainEngine {
                 }
                 prevDate = log.logDate
             }
+
+            // If today is provided, check if any scheduled day strictly before today was missed since last log
+            if (today != null && prevDate != null && prevDate.isBefore(today)) {
+                var cursor = prevDate.plusDays(1)
+                while (cursor.isBefore(today)) {
+                    if (isScheduledDate(cursor, frequencyType, frequencyValue)) {
+                        runningStreak = 0
+                        break
+                    }
+                    cursor = cursor.plusDays(1)
+                }
+            }
+        }
+
+        // 21-day consolidation requires 21 consecutive days; breaking the streak restarts consolidation
+        val shouldMarkConsolidated = bestStreak >= CONSOLIDATION_GOAL_DAYS
+        val consolidatedDaysCount = if (shouldMarkConsolidated) {
+            CONSOLIDATION_GOAL_DAYS
+        } else {
+            runningStreak.coerceAtMost(CONSOLIDATION_GOAL_DAYS)
         }
 
         return HabitMetricsCalculation(
-            consolidatedDaysCount = consolidated,
-            shouldMarkConsolidated = consolidated >= CONSOLIDATION_GOAL_DAYS,
+            consolidatedDaysCount = consolidatedDaysCount,
+            shouldMarkConsolidated = shouldMarkConsolidated,
             currentStreak = runningStreak,
             bestStreak = bestStreak,
         )
+    }
+
+    /**
+     * Returns the start date of the current consecutive 21-day consolidation window.
+     * When the streak is broken (0 active consecutive days), the 21-day grid resets to start today.
+     */
+    fun computeConsolidationWindowStart(
+        frequencyType: FrequencyType,
+        frequencyValue: Int,
+        logs: List<HabitDailyLog>,
+        today: LocalDate,
+        fallbackStart: LocalDate,
+    ): LocalDate {
+        val sorted = logs.sortedBy { it.logDate }
+        if (sorted.isEmpty()) return today
+
+        var streakStart: LocalDate? = null
+        var runningStreak = 0
+        var prevDate: LocalDate? = null
+
+        for (log in sorted) {
+            if (prevDate != null) {
+                var cursor = prevDate.plusDays(1)
+                while (cursor.isBefore(log.logDate)) {
+                    if (isScheduledDate(cursor, frequencyType, frequencyValue)) {
+                        runningStreak = 0
+                        streakStart = null
+                        break
+                    }
+                    cursor = cursor.plusDays(1)
+                }
+            }
+
+            when (log.status) {
+                DailyLogStatus.COMPLETED -> {
+                    if (streakStart == null) streakStart = log.logDate
+                    runningStreak += 1
+                }
+                DailyLogStatus.FROZEN -> {
+                    if (streakStart == null) streakStart = log.logDate
+                }
+                DailyLogStatus.PARTIAL, DailyLogStatus.MISSED -> {
+                    if (isScheduledDate(log.logDate, frequencyType, frequencyValue)) {
+                        runningStreak = 0
+                        streakStart = null
+                    }
+                }
+            }
+            prevDate = log.logDate
+        }
+
+        if (prevDate != null && prevDate.isBefore(today)) {
+            var cursor = prevDate.plusDays(1)
+            while (cursor.isBefore(today)) {
+                if (isScheduledDate(cursor, frequencyType, frequencyValue)) {
+                    return today
+                }
+                cursor = cursor.plusDays(1)
+            }
+        }
+
+        return if (runningStreak > 0 && streakStart != null) streakStart else today
     }
 
     fun buildStatsSummary(

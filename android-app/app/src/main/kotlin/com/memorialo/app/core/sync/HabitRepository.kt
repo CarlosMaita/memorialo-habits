@@ -1005,13 +1005,15 @@ class HabitRepository(
         val habit = habitDao.getById(habitId) ?: return
         val logs = dailyLogDao.getLogsForHabit(habitId).map { it.toDomain() }
         val metrics = HabitDomainEngine.recomputeMetrics(
-            FrequencyType.valueOf(habit.frequencyType),
-            habit.frequencyValue,
-            logs,
+            frequencyType = FrequencyType.valueOf(habit.frequencyType),
+            frequencyValue = habit.frequencyValue,
+            logs = logs,
+            today = timeProvider.todayLocalDate(),
         )
+        val alreadyConsolidated = habit.consolidatedAtMs != null
         habitDao.upsert(
             habit.copy(
-                consolidatedDaysCount = metrics.consolidatedDaysCount,
+                consolidatedDaysCount = if (alreadyConsolidated) HabitDomainEngine.CONSOLIDATION_GOAL_DAYS else metrics.consolidatedDaysCount,
                 consolidatedAtMs = habit.consolidatedAtMs ?: if (metrics.shouldMarkConsolidated) nowMs else null,
                 currentStreak = metrics.currentStreak,
                 bestStreak = maxOf(habit.bestStreak, metrics.bestStreak),

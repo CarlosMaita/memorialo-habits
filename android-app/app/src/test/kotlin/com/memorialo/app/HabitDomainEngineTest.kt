@@ -96,4 +96,69 @@ class HabitDomainEngineTest {
         assertEquals(8, stats.weeklyTrend8Weeks.size)
         assertEquals(7, stats.weekdayAverages.size)
     }
+
+    @Test
+    fun `breaking streak resets 21-day consolidation progress and restarts window`() {
+        val start = LocalDate.of(2026, 12, 1)
+        val first5Days = (0 until 5).map { offset ->
+            HabitDailyLog(
+                id = "log-$offset",
+                habitId = "hab-2",
+                userId = null,
+                logDate = start.plusDays(offset.toLong()),
+                loggedIntensity = 30,
+                manualIntensity = 30,
+                timerIntensitySeconds = 0,
+                targetSnapshot = 30,
+                intensityLevel = 4,
+                status = DailyLogStatus.COMPLETED,
+                clientUpdatedAtMs = 1_000L + offset,
+            )
+        }
+
+        // Day 6 missed, checking on Day 7 -> streak & 21-day consolidation reset to 0
+        val day7 = start.plusDays(6)
+        val broken = HabitDomainEngine.recomputeMetrics(FrequencyType.DAILY, 127, first5Days, today = day7)
+        assertEquals(0, broken.currentStreak)
+        assertEquals(0, broken.consolidatedDaysCount)
+        assertFalse(broken.shouldMarkConsolidated)
+        assertEquals(
+            day7,
+            HabitDomainEngine.computeConsolidationWindowStart(
+                FrequencyType.DAILY,
+                127,
+                first5Days,
+                today = day7,
+                fallbackStart = start,
+            ),
+        )
+
+        // Completing Day 7 restarts consolidation at 1 / 21 starting on Day 7
+        val restartedLogs = first5Days + HabitDailyLog(
+            id = "log-6",
+            habitId = "hab-2",
+            userId = null,
+            logDate = day7,
+            loggedIntensity = 30,
+            manualIntensity = 30,
+            timerIntensitySeconds = 0,
+            targetSnapshot = 30,
+            intensityLevel = 4,
+            status = DailyLogStatus.COMPLETED,
+            clientUpdatedAtMs = 2_000L,
+        )
+        val restarted = HabitDomainEngine.recomputeMetrics(FrequencyType.DAILY, 127, restartedLogs, today = day7)
+        assertEquals(1, restarted.currentStreak)
+        assertEquals(1, restarted.consolidatedDaysCount)
+        assertEquals(
+            day7,
+            HabitDomainEngine.computeConsolidationWindowStart(
+                FrequencyType.DAILY,
+                127,
+                restartedLogs,
+                today = day7,
+                fallbackStart = start,
+            ),
+        )
+    }
 }

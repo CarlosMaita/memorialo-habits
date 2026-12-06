@@ -298,8 +298,16 @@ fun HabitDetailScreen(
                                 logs = logs,
                             )
                         } else {
+                            val consolidationWindowStart = com.memorialo.app.domain.HabitDomainEngine
+                                .computeConsolidationWindowStart(
+                                    frequencyType = currentHabit.frequencyType,
+                                    frequencyValue = currentHabit.frequencyValue,
+                                    logs = logs,
+                                    today = today,
+                                    fallbackStart = currentHabit.startedOn,
+                                )
                             Consolidation21DaysGrid(
-                                startedOn = currentHabit.startedOn,
+                                startedOn = consolidationWindowStart,
                                 logs = logs,
                             )
                         }

@@ -19,7 +19,7 @@ class AppContainer(app: Application) {
     val timeProvider = AndroidTimeProvider()
     val database = MemorialoDatabase.getInstance(app)
     val tokenStore = KeystoreEncryptedTokenStore(app)
-    val localeApplier = AndroidLocaleApplier()
+    val localeApplier = AndroidLocaleApplier(app)
 
     val apiClient = MemorialoApiClient(
         tokenStore = tokenStore,
@@ -55,8 +55,14 @@ class MemorialoApp : Application() {
         super.onCreate()
         HabitReminderScheduler.ensureChannel(this)
         container = AppContainer(this)
+        container.localeApplier.applySavedLocaleIfPresent()
         appScope.launch {
-            container.repository.ensureAppState()
+            val state = container.repository.ensureAppState()
+            if (state.localeConfirmedOnRegister) {
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    container.localeApplier.apply(state.preferredLocale)
+                }
+            }
         }
         container.adMobManager.initializeAndPreload()
         container.billingManager.connectAndQuery()
