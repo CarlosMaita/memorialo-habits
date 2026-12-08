@@ -28,9 +28,12 @@ import kotlinx.coroutines.launch
 class HabitTimerForegroundService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val victorySoundPlayer = VictorySoundPlayer()
     private var tickerJob: Job? = null
     private var activeHabitId: String? = null
     private var activeHabitTitle: String = ""
+    private var activeTargetSeconds: Int = 0
+    private var goalVictoryPlayed: Boolean = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -47,11 +50,21 @@ class HabitTimerForegroundService : Service() {
         when (intent?.action) {
             ACTION_START_OR_RESUME -> {
                 val habitId = intent.getStringExtra(EXTRA_HABIT_ID) ?: return START_NOT_STICKY
+                val isDifferentHabit = activeHabitId != habitId
                 activeHabitId = habitId
                 activeHabitTitle = intent.getStringExtra(EXTRA_HABIT_TITLE) ?: getString(R.string.app_name)
                 scope.launch {
+                    val habit = app.container.database.habitDao().getById(habitId)
+                    activeTargetSeconds = habit?.targetIntensity?.coerceAtLeast(0) ?: 0
+                    val priorSnap = app.container.database.timerDao().getActiveTimer(habitId)
+                    val initialElapsed = priorSnap?.accumulatedSecondsBeforePause ?: 0
+                    if (isDifferentHabit || priorSnap == null || initialElapsed < activeTargetSeconds) {
+                        goalVictoryPlayed = false
+                    } else if (activeTargetSeconds > 0 && initialElapsed >= activeTargetSeconds) {
+                        goalVictoryPlayed = true
+                    }
                     repo.startOrResumeTimer(habitId)
-                    startForeground(NOTIFICATION_ID, buildNotification(0, isPaused = false))
+                    startForeground(NOTIFICATION_ID, buildNotification(initialElapsed, isPaused = false))
                     startTicker()
                 }
             }
@@ -70,6 +83,9 @@ class HabitTimerForegroundService : Service() {
                 val habitId = activeHabitId ?: intent.getStringExtra(EXTRA_HABIT_ID) ?: return START_NOT_STICKY
                 scope.launch {
                     tickerJob?.cancel()
+                    victorySoundPlayer.stop()
+                    goalVictoryPlayed = false
+                    activeTargetSeconds = 0
                     repo.finishAndSaveTimer(habitId)
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf()
@@ -81,9 +97,10 @@ class HabitTimerForegroundService : Service() {
                     if (existing == null) {
                         stopSelf()
                     } else {
+                        val habitEntity = app.container.database.habitDao().getById(existing.habitId)
                         activeHabitId = existing.habitId
-                        activeHabitTitle = app.container.database.habitDao().getById(existing.habitId)?.title
-                            ?: getString(R.string.app_name)
+                        activeHabitTitle = habitEntity?.title ?: getString(R.string.app_name)
+                        activeTargetSeconds = habitEntity?.targetIntensity?.coerceAtLeast(0) ?: 0
                         val secs = TimerEngine.computeCurrentElapsedSeconds(
                             com.memorialo.app.domain.ActiveTimerSnapshot(
                                 habitId = existing.habitId,
@@ -96,6 +113,7 @@ class HabitTimerForegroundService : Service() {
                             timeProvider.elapsedRealtimeMs(),
                             timeProvider.nowEpochMs(),
                         )
+                        goalVictoryPlayed = activeTargetSeconds > 0 && secs >= activeTargetSeconds
                         startForeground(
                             NOTIFICATION_ID,
                             buildNotification(secs, isPaused = existing.state == ActiveTimerStatus.PAUSED.name),
@@ -132,6 +150,10 @@ class HabitTimerForegroundService : Service() {
                     timeProvider.elapsedRealtimeMs(),
                     timeProvider.nowEpochMs(),
                 )
+                if (TimerEngine.shouldTriggerGoalVictory(elapsed, activeTargetSeconds, goalVictoryPlayed)) {
+                    goalVictoryPlayed = true
+                    victorySoundPlayer.playVictoryFanfare()
+                }
                 nm.notify(
                     NOTIFICATION_ID,
                     buildNotification(elapsed, isPaused = snap.state == ActiveTimerStatus.PAUSED.name),
@@ -177,12 +199,19 @@ class HabitTimerForegroundService : Service() {
             getString(R.string.timer_running_title, activeHabitTitle)
         }
 
+        val formattedTime = TimerEngine.formatDurationHms(elapsedSeconds)
+        val contentText = if (activeTargetSeconds > 0 && elapsedSeconds >= activeTargetSeconds) {
+            "$formattedTime · ${getString(R.string.goal_completed_badge)}"
+        } else {
+            formattedTime
+        }
+
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_memorialo)
             .setColor(NotificationBrandHelper.CLASSIC_ACCENT_COLOR)
             .setLargeIcon(NotificationBrandHelper.createClassicLogoBitmap())
             .setContentTitle(title)
-            .setContentText(TimerEngine.formatDurationHms(elapsedSeconds))
+            .setContentText(contentText)
             .setOngoing(!isPaused)
             .setOnlyAlertOnce(true)
             .setContentIntent(openIntent)
@@ -209,6 +238,7 @@ class HabitTimerForegroundService : Service() {
 
     override fun onDestroy() {
         tickerJob?.cancel()
+        victorySoundPlayer.stop()
         scope.cancel()
         super.onDestroy()
     }

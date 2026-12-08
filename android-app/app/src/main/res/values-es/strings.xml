@@ -61,6 +61,12 @@
     <string name="timer_manual_hours">Horas</string>
     <string name="timer_manual_minutes">Minutos</string>
     <string name="timer_manual_save">Guardar tiempo manual</string>
+    <string name="timer_goal_reached_continuing">¡Meta cumplida! Sigue registrando…</string>
+
+    <!-- Racha de Disciplina -->
+    <string name="discipline_streak_title">Racha de Disciplina</string>
+    <string name="discipline_streak_completed_today">¡Todos los hábitos de hoy completados!</string>
+    <string name="discipline_streak_progress">Hoy: %1$d / %2$d hábitos completados</string>
 
     <!-- Detalle de Hábito y Logro Diario -->
     <string name="detail_daily_achievement_title">Logro del día</string>
@@ -205,4 +211,20 @@
     <string name="ad_gate_first_log_body">Mira un video corto para guardar tu primer logro de hoy y mantener Memorialo 100% gratis.</string>
     <string name="streak_protection_title">Protección de Racha</string>
     <string name="streak_protection_body">¿Necesitas un día de descanso? Congela hoy para no perder tu racha consecutiva.</string>
+
+    <!-- Notificaciones Inteligentes de Recuperación (4 Etapas) -->
+    <string name="recovery_channel_name">Recuperación de Hábitos</string>
+    <string name="recovery_channel_desc">Recordatorios motivadores para proteger o retomar tu racha de 21 días</string>
+    <string name="recovery_settings_title">Recordatorios de recuperación</string>
+    <string name="recovery_settings_subtitle">Mensajes persuasivos cuando una racha está en riesgo o necesitas retomarla</string>
+    <string name="recovery_action_resume">Retomar ahora</string>
+    <string name="recovery_action_freeze_yesterday">Congelar ayer</string>
+    <string name="recovery_preventive_title">Tu racha de %1$d días sigue viva</string>
+    <string name="recovery_preventive_body">Un pequeño avance hoy en %1$s te acerca a tu deseo: \"%2$s\".</string>
+    <string name="recovery_day1_title">Nunca falles dos veces — retoma %1$s</string>
+    <string name="recovery_day1_body">Fallar un día es humano; fallar dos crea otro hábito. Vuelve hoy por tu meta: \"%1$s\".</string>
+    <string name="recovery_day3_title">Solo 5 minutos de %1$s hoy</string>
+    <string name="recovery_day3_body">Hoy no hace falta completar todo. Un pequeño paso reactiva tu mapa de 21 días hacia \"%1$s\".</string>
+    <string name="recovery_day7_title">Recuerda por qué empezaste</string>
+    <string name="recovery_day7_body">Hace una semana querías \"%1$s\". Tu mapa de 21 días te espera limpio para el Día 1 en %2$s.</string>
 </resources>

@@ -284,4 +284,80 @@ object HabitDomainEngine {
             weeklyTrend8Weeks = weeklyTrend,
         )
     }
+
+    /**
+     * Computes the global Discipline Streak: consecutive days where EVERY active habit
+     * scheduled for that day was completed (DailyLogStatus.COMPLETED).
+     */
+    fun computeDisciplineStreak(
+        activeHabits: List<Habit>,
+        allLogs: List<HabitDailyLog>,
+        today: LocalDate,
+    ): DisciplineStreakSummary {
+        if (activeHabits.isEmpty()) {
+            return DisciplineStreakSummary(
+                currentStreak = 0,
+                bestStreak = 0,
+                completedToday = false,
+                todayCompletedCount = 0,
+                todayTotalCount = 0,
+            )
+        }
+
+        val activeIds = activeHabits.map { it.id }.toSet()
+        val logIndex = allLogs
+            .asSequence()
+            .filter { it.habitId in activeIds }
+            .associateBy { it.habitId to it.logDate }
+
+        val dueToday = activeHabits.filter { habit ->
+            !habit.startedOn.isAfter(today) &&
+                isScheduledDate(today, habit.frequencyType, habit.frequencyValue)
+        }
+        val todayCompletedCount = dueToday.count { habit ->
+            logIndex[habit.id to today]?.status == DailyLogStatus.COMPLETED
+        }
+        val completedToday = dueToday.isNotEmpty() && todayCompletedCount == dueToday.size
+
+        val earliestStart = activeHabits.minOf { it.startedOn }
+        if (earliestStart.isAfter(today)) {
+            return DisciplineStreakSummary(
+                currentStreak = 0,
+                bestStreak = 0,
+                completedToday = false,
+                todayCompletedCount = 0,
+                todayTotalCount = 0,
+            )
+        }
+
+        var runningStreak = 0
+        var bestStreak = 0
+        var cursor = earliestStart
+        while (!cursor.isAfter(today)) {
+            val dueHabits = activeHabits.filter { habit ->
+                !habit.startedOn.isAfter(cursor) &&
+                    isScheduledDate(cursor, habit.frequencyType, habit.frequencyValue)
+            }
+            if (dueHabits.isNotEmpty()) {
+                val allCompleted = dueHabits.all { habit ->
+                    logIndex[habit.id to cursor]?.status == DailyLogStatus.COMPLETED
+                }
+                if (allCompleted) {
+                    runningStreak += 1
+                    bestStreak = max(bestStreak, runningStreak)
+                } else if (cursor.isBefore(today)) {
+                    runningStreak = 0
+                }
+            }
+            cursor = cursor.plusDays(1)
+        }
+
+        return DisciplineStreakSummary(
+            currentStreak = runningStreak,
+            bestStreak = bestStreak,
+            completedToday = completedToday,
+            todayCompletedCount = todayCompletedCount,
+            todayTotalCount = dueToday.size,
+        )
+    }
 }

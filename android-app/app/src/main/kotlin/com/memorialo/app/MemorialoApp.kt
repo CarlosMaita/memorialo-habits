@@ -9,6 +9,7 @@ import com.memorialo.app.core.sync.HabitRepository
 import com.memorialo.app.core.time.AndroidTimeProvider
 import com.memorialo.app.feature.monetization.AdMobRewardedManager
 import com.memorialo.app.feature.monetization.PlayBillingManager
+import com.memorialo.app.feature.notifications.HabitRecoveryScheduler
 import com.memorialo.app.feature.notifications.HabitReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +55,7 @@ class MemorialoApp : Application() {
     override fun onCreate() {
         super.onCreate()
         HabitReminderScheduler.ensureChannel(this)
+        HabitRecoveryScheduler.ensureScheduled(this)
         container = AppContainer(this)
         container.localeApplier.applySavedLocaleIfPresent()
         appScope.launch {

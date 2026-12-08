@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -97,6 +98,8 @@ fun TimerScreen(
 
     val currentHabit = habit
     val targetSec = currentHabit?.targetIntensity?.coerceAtLeast(1) ?: 3600
+    val goalReached = currentHabit != null && displaySeconds >= targetSec
+    val overtimeSeconds = (displaySeconds - targetSec).coerceAtLeast(0)
     val targetProgress = (displaySeconds.toFloat() / targetSec.toFloat()).coerceIn(0f, 1f)
     val progress by animateFloatAsState(
         targetValue = targetProgress,
@@ -146,14 +149,55 @@ fun TimerScreen(
                     progress = { progress },
                     modifier = Modifier.size(210.dp),
                     strokeWidth = 10.dp,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = if (goalReached) {
+                        androidx.compose.ui.graphics.Color(0xFFEAB308)
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
                 )
-                Text(
-                    text = TimerEngine.formatDurationHms(displaySeconds),
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Bold,
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = TimerEngine.formatDurationHms(displaySeconds),
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    if (goalReached) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "+${TimerEngine.formatDurationHms(overtimeSeconds)}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = androidx.compose.ui.graphics.Color(0xFFEAB308),
+                        )
+                    }
+                }
+            }
+
+            if (goalReached) {
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = androidx.compose.ui.graphics.Color(0xFFEAB308).copy(alpha = 0.16f),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            imageVector = MemorialoIcons.Check,
+                            contentDescription = null,
+                            tint = androidx.compose.ui.graphics.Color(0xFFEAB308),
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.timer_goal_reached_continuing),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = androidx.compose.ui.graphics.Color(0xFFB45309),
+                        )
+                    }
+                }
             }
 
             Row(

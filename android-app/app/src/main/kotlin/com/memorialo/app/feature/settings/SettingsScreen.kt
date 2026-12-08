@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -60,6 +61,7 @@ import com.memorialo.app.R
 import com.memorialo.app.core.export.HabitDataExporter
 import com.memorialo.app.core.i18n.SupportedLocale
 import com.memorialo.app.domain.AppThemeStyle
+import com.memorialo.app.feature.notifications.HabitRecoveryScheduler
 import com.memorialo.app.ui.components.MemorialoIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -89,6 +91,7 @@ fun SettingsScreen(
     var deletingAccount by remember { mutableStateOf(false) }
     var deleteError by remember { mutableStateOf<String?>(null) }
     var exportFeedback by remember { mutableStateOf<String?>(null) }
+    var recoveryEnabled by remember { mutableStateOf(HabitRecoveryScheduler.isEnabled(context)) }
 
     val exportJsonLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -221,6 +224,37 @@ fun SettingsScreen(
                                     label = { Text(loc.nativeLabel) },
                                 )
                             }
+                        }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 14.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.recovery_settings_title),
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    text = stringResource(R.string.recovery_settings_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Switch(
+                                checked = recoveryEnabled,
+                                onCheckedChange = { enabled ->
+                                    recoveryEnabled = enabled
+                                    HabitRecoveryScheduler.setEnabled(context, enabled)
+                                },
+                            )
                         }
                     }
                 }

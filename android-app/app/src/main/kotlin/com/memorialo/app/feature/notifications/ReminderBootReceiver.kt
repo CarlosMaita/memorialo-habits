@@ -26,6 +26,7 @@ class ReminderBootReceiver : BroadcastReceiver() {
                 val db = MemorialoDatabase.getInstance(context.applicationContext)
                 val habits = db.habitDao().getHabitsWithReminders().map { it.toDomain() }
                 HabitReminderScheduler.rescheduleAll(context.applicationContext, habits)
+                HabitRecoveryScheduler.ensureScheduled(context.applicationContext)
             } finally {
                 pendingResult.finish()
             }

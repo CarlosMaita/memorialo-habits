@@ -55,8 +55,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.memorialo.app.AppContainer
 import com.memorialo.app.R
 import com.memorialo.app.domain.AccessDecision
+import com.memorialo.app.domain.DisciplineStreakSummary
 import com.memorialo.app.domain.Habit
 import com.memorialo.app.domain.HabitDailyLog
+import com.memorialo.app.domain.HabitDomainEngine
 import com.memorialo.app.domain.IntensityType
 import com.memorialo.app.domain.MonetizationPolicy
 import com.memorialo.app.domain.RewardedActionType
@@ -85,9 +87,14 @@ fun HomeScreen(
 
     val appState by container.repository.observeAppState().collectAsStateWithLifecycle(initialValue = null)
     val habits by container.repository.observeActiveHabits().collectAsStateWithLifecycle(initialValue = emptyList())
+    val allLogs by container.repository.observeAllLogs().collectAsStateWithLifecycle(initialValue = emptyList())
     val weekLogs by container.repository
         .observeLogsBetween(today.minusDays(6), today)
         .collectAsStateWithLifecycle(initialValue = emptyList())
+
+    val disciplineStreak = remember(habits, allLogs, today) {
+        HabitDomainEngine.computeDisciplineStreak(habits, allLogs, today)
+    }
 
     var pendingAdGate by remember { mutableStateOf<RewardedActionType?>(null) }
     var pendingPastDate by remember { mutableStateOf<LocalDate?>(null) }
@@ -359,6 +366,9 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
+                    item(key = "discipline_streak_banner") {
+                        DisciplineStreakCard(summary = disciplineStreak)
+                    }
                     items(habits, key = { it.id }) { habit ->
                         val log = logsForSelectedDay[habit.id]
                         HabitHomeCard(
@@ -454,6 +464,104 @@ fun HomeScreen(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun DisciplineStreakCard(
+    summary: DisciplineStreakSummary,
+) {
+    val yellowFlame = androidx.compose.ui.graphics.Color(0xFFFACC15)
+    val yellowAccent = androidx.compose.ui.graphics.Color(0xFFEAB308)
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (summary.completedToday) {
+                yellowFlame.copy(alpha = 0.10f)
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
+        ),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (summary.completedToday) yellowAccent else MaterialTheme.colorScheme.outlineVariant,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(yellowFlame.copy(alpha = 0.20f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = MemorialoIcons.Flame,
+                        contentDescription = null,
+                        tint = yellowFlame,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                Column {
+                    Text(
+                        text = stringResource(R.string.discipline_streak_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = if (summary.completedToday) {
+                            stringResource(R.string.discipline_streak_completed_today)
+                        } else {
+                            stringResource(
+                                R.string.discipline_streak_progress,
+                                summary.todayCompletedCount,
+                                summary.todayTotalCount,
+                            )
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = yellowFlame.copy(alpha = 0.22f),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = MemorialoIcons.Flame,
+                        contentDescription = null,
+                        tint = yellowAccent,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = "${summary.currentStreak}",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = yellowAccent,
+                    )
+                }
+            }
+        }
     }
 }
 

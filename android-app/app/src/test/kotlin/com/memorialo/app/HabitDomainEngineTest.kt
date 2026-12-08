@@ -161,4 +161,101 @@ class HabitDomainEngineTest {
             ),
         )
     }
+
+    @Test
+    fun `discipline streak counts consecutive days where all active habits are completed`() {
+        val day1 = LocalDate.of(2026, 12, 1)
+        val day2 = LocalDate.of(2026, 12, 2)
+        val day3 = LocalDate.of(2026, 12, 3)
+
+        val habitA = Habit(
+            id = "hab-a",
+            userId = null,
+            desire = "Health",
+            title = "Exercise",
+            intensityType = IntensityType.TIME,
+            targetIntensity = 1800,
+            intensityUnit = "min",
+            frequencyType = FrequencyType.DAILY,
+            frequencyValue = 127,
+            startedOn = day1,
+            clientUpdatedAtMs = 1_000L,
+        )
+        val habitB = Habit(
+            id = "hab-b",
+            userId = null,
+            desire = "Learning",
+            title = "Read",
+            intensityType = IntensityType.QUANTITY,
+            targetIntensity = 20,
+            intensityUnit = "pages",
+            frequencyType = FrequencyType.DAILY,
+            frequencyValue = 127,
+            startedOn = day1,
+            clientUpdatedAtMs = 1_000L,
+        )
+
+        fun completedLog(habitId: String, date: LocalDate) = HabitDailyLog(
+            id = "$habitId-$date",
+            habitId = habitId,
+            userId = null,
+            logDate = date,
+            loggedIntensity = 1800,
+            manualIntensity = 1800,
+            timerIntensitySeconds = 0,
+            targetSnapshot = 1800,
+            intensityLevel = 4,
+            status = DailyLogStatus.COMPLETED,
+            clientUpdatedAtMs = 2_000L,
+        )
+
+        // Day 1 & Day 2: both completed; Day 3 (today): only habitA completed so far
+        val logsInProgress = listOf(
+            completedLog("hab-a", day1),
+            completedLog("hab-b", day1),
+            completedLog("hab-a", day2),
+            completedLog("hab-b", day2),
+            completedLog("hab-a", day3),
+        )
+
+        val midDay = HabitDomainEngine.computeDisciplineStreak(
+            activeHabits = listOf(habitA, habitB),
+            allLogs = logsInProgress,
+            today = day3,
+        )
+        assertEquals(2, midDay.currentStreak)
+        assertEquals(2, midDay.bestStreak)
+        assertFalse(midDay.completedToday)
+        assertEquals(1, midDay.todayCompletedCount)
+        assertEquals(2, midDay.todayTotalCount)
+
+        // Complete habitB on Day 3 -> Discipline Streak jumps to 3!
+        val allDone = HabitDomainEngine.computeDisciplineStreak(
+            activeHabits = listOf(habitA, habitB),
+            allLogs = logsInProgress + completedLog("hab-b", day3),
+            today = day3,
+        )
+        assertEquals(3, allDone.currentStreak)
+        assertEquals(3, allDone.bestStreak)
+        assertTrue(allDone.completedToday)
+        assertEquals(2, allDone.todayCompletedCount)
+        assertEquals(2, allDone.todayTotalCount)
+
+        // Missing habitB on Day 2 breaks the prior streak, so Day 3 starts fresh at 1
+        val brokenDay2 = listOf(
+            completedLog("hab-a", day1),
+            completedLog("hab-b", day1),
+            completedLog("hab-a", day2),
+            completedLog("hab-a", day3),
+            completedLog("hab-b", day3),
+        )
+        val resetResult = HabitDomainEngine.computeDisciplineStreak(
+            activeHabits = listOf(habitA, habitB),
+            allLogs = brokenDay2,
+            today = day3,
+        )
+        assertEquals(1, resetResult.currentStreak)
+        assertEquals(1, resetResult.bestStreak)
+        assertTrue(resetResult.completedToday)
+    }
 }

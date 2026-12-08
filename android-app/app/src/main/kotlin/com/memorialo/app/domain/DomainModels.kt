@@ -118,6 +118,14 @@ data class WeeklyTrendBar(
     val totalIntensity: Int,
 )
 
+data class DisciplineStreakSummary(
+    val currentStreak: Int,
+    val bestStreak: Int,
+    val completedToday: Boolean,
+    val todayCompletedCount: Int,
+    val todayTotalCount: Int,
+)
+
 data class HabitStatsSummary(
     val habit: Habit,
     val totalIntensityAccumulated: Long,

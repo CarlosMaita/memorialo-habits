@@ -102,6 +102,9 @@ class HabitRepository(
         dailyLogDao.observeLogsBetweenDates(start.toString(), end.toString())
             .map { list -> list.map { it.toDomain() } }
 
+    fun observeAllLogs(): Flow<List<HabitDailyLog>> =
+        dailyLogDao.observeAllLogs().map { list -> list.map { it.toDomain() } }
+
     fun observeActiveTimer(): Flow<ActiveTimerSnapshot?> =
         timerDao.observeAnyActiveTimer().map { it?.toDomain() }
 

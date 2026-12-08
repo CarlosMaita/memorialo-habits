@@ -26,6 +26,15 @@ object TimerEngine {
         return max(0, snapshot.accumulatedSecondsBeforePause + additionalSeconds)
     }
 
+    fun shouldTriggerGoalVictory(
+        elapsedSeconds: Int,
+        targetSeconds: Int,
+        alreadyTriggered: Boolean,
+    ): Boolean {
+        if (alreadyTriggered || targetSeconds <= 0) return false
+        return elapsedSeconds >= targetSeconds
+    }
+
     fun formatDurationHms(totalSeconds: Int): String {
         val safe = max(0, totalSeconds)
         val hours = safe / 3600

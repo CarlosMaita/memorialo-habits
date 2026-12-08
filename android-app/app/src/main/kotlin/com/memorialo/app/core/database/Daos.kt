@@ -66,6 +66,9 @@ interface DailyLogDao {
     @Query("SELECT * FROM habit_daily_logs WHERE log_date BETWEEN :startDate AND :endDate")
     fun observeLogsBetweenDates(startDate: String, endDate: String): Flow<List<HabitDailyLogEntity>>
 
+    @Query("SELECT * FROM habit_daily_logs ORDER BY log_date ASC")
+    fun observeAllLogs(): Flow<List<HabitDailyLogEntity>>
+
     @Query("SELECT * FROM habit_daily_logs WHERE habit_id = :habitId ORDER BY log_date ASC")
     suspend fun getLogsForHabit(habitId: String): List<HabitDailyLogEntity>
 

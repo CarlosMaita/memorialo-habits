@@ -36,12 +36,14 @@ import com.memorialo.app.ui.theme.MemorialoTheme
 class MainActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_OPEN_HABIT_ID = "extra_open_habit_id"
+        const val EXTRA_OPEN_HABIT_DATE = "extra_open_habit_date"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = (application as MemorialoApp).container
         val openHabitId = intent?.getStringExtra(EXTRA_OPEN_HABIT_ID)
+        val openHabitDate = intent?.getStringExtra(EXTRA_OPEN_HABIT_DATE)
         setContent {
             val appState by container.repository.observeAppState().collectAsStateWithLifecycle(initialValue = null)
             val state = appState
@@ -57,6 +59,7 @@ class MainActivity : AppCompatActivity() {
                         container = container,
                         startDestination = if (state.onboardingCompleted) "home" else "onboarding",
                         initialHabitId = openHabitId,
+                        initialHabitDate = openHabitDate,
                     )
                 }
             }
@@ -74,12 +77,18 @@ private fun MemorialoNavHost(
     container: AppContainer,
     startDestination: String,
     initialHabitId: String? = null,
+    initialHabitDate: String? = null,
 ) {
     val navController = rememberNavController()
 
-    LaunchedEffect(initialHabitId) {
+    LaunchedEffect(initialHabitId, initialHabitDate) {
         if (!initialHabitId.isNullOrBlank()) {
-            navController.navigate("detail/$initialHabitId")
+            val route = if (!initialHabitDate.isNullOrBlank()) {
+                "detail/$initialHabitId?date=$initialHabitDate"
+            } else {
+                "detail/$initialHabitId"
+            }
+            navController.navigate(route)
         }
     }
 

@@ -61,6 +61,12 @@
     <string name="timer_manual_hours">Hours</string>
     <string name="timer_manual_minutes">Minutes</string>
     <string name="timer_manual_save">Save manual time</string>
+    <string name="timer_goal_reached_continuing">Target reached! Still recording…</string>
+
+    <!-- Discipline Streak -->
+    <string name="discipline_streak_title">Discipline Streak</string>
+    <string name="discipline_streak_completed_today">All habits completed today!</string>
+    <string name="discipline_streak_progress">Today: %1$d / %2$d habits completed</string>
 
     <!-- Habit Detail & Daily Achievement -->
     <string name="detail_daily_achievement_title">Today\'s Achievement</string>
@@ -205,4 +211,20 @@
     <string name="ad_gate_first_log_body">Watch a short video to record your first daily achievement and keep Memorialo 100% free.</string>
     <string name="streak_protection_title">Streak Protection</string>
     <string name="streak_protection_body">Need a rest day? Freeze today so your consecutive streak stays safe.</string>
+
+    <!-- Smart Recovery Notifications (4 Stages) -->
+    <string name="recovery_channel_name">Habit Recovery Nudges</string>
+    <string name="recovery_channel_desc">Gentle, motivating reminders to protect or restart your 21-day habit streak</string>
+    <string name="recovery_settings_title">Smart Recovery Nudges</string>
+    <string name="recovery_settings_subtitle">Motivating reminders if a streak is at risk or needs a fresh start</string>
+    <string name="recovery_action_resume">Resume now</string>
+    <string name="recovery_action_freeze_yesterday">Freeze yesterday</string>
+    <string name="recovery_preventive_title">Your %1$d-day streak is still alive</string>
+    <string name="recovery_preventive_body">Even a small step on %1$s today brings you closer to: \"%2$s\".</string>
+    <string name="recovery_day1_title">Never miss twice — restart %1$s</string>
+    <string name="recovery_day1_body">Missing one day is human; missing two starts a new pattern. Show up today for: \"%1$s\".</string>
+    <string name="recovery_day3_title">Just 5 minutes of %1$s today</string>
+    <string name="recovery_day3_body">You don\'t need perfection. One tiny action today restarts your 21-day map toward \"%1$s\".</string>
+    <string name="recovery_day7_title">Remember why you started</string>
+    <string name="recovery_day7_body">A week ago you set out to \"%1$s\". Your 21-day map is ready for a clean Day 1 on %2$s.</string>
 </resources>
