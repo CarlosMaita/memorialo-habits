@@ -61,12 +61,59 @@ const playStoreUrl =
             alternateUrls={alternateUrls}
             label={copy.nav.languageLabel}
           />
-          <a href={playStoreUrl} class="btn btn-primary btn-sm" rel="noopener">
+          <a href={playStoreUrl} class="btn btn-primary btn-sm header-cta" rel="noopener">
+            <span class="cta-label-full">{copy.nav.downloadAndroid}</span>
+            <span class="cta-label-short">APK</span>
+          </a>
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobile-menu-toggle"
+            aria-label="Menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav-drawer"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
+        <div class="container mobile-nav-inner">
+          <a href={`/${lang}/`}>{copy.blogPage.breadcrumbHome}</a>
+          <a href={`/${lang}/#pillars`}>{copy.nav.howItWorks}</a>
+          <a href={`/${lang}/#simulator`}>{copy.nav.map21}</a>
+          <a href={`/${lang}/#pricing`}>{copy.nav.pricing}</a>
+          <a href={`/${lang}/blog/`}>{copy.nav.blog}</a>
+          <a href={playStoreUrl} class="btn btn-primary" style="margin-top:0.5rem; width:100%;" rel="noopener">
             {copy.nav.downloadAndroid}
           </a>
         </div>
-      </div>
+      </nav>
     </header>
+
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", () => {
+        const btn = document.getElementById("mobile-menu-toggle");
+        const drawer = document.getElementById("mobile-nav-drawer");
+        if (!btn || !drawer) return;
+        btn.addEventListener("click", () => {
+          const isOpen = !drawer.hidden;
+          drawer.hidden = isOpen;
+          btn.setAttribute("aria-expanded", String(!isOpen));
+        });
+        drawer.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => {
+            drawer.hidden = true;
+            btn.setAttribute("aria-expanded", "false");
+          });
+        });
+      });
+    </script>
 
     <main>
       <slot />
