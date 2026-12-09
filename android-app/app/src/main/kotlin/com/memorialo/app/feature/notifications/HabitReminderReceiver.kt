@@ -16,9 +16,11 @@ import com.memorialo.app.MainActivity
 import com.memorialo.app.R
 import com.memorialo.app.core.database.MemorialoDatabase
 import com.memorialo.app.core.database.toDomain
+import com.memorialo.app.domain.DailyLogStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class HabitReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -45,6 +47,17 @@ class HabitReminderReceiver : BroadcastReceiver() {
                 }
 
                 val habit = entity.toDomain()
+                val todayLog = if (!isTestAlarm) {
+                    db.dailyLogDao().getLog(habit.id, LocalDate.now().toString())
+                } else {
+                    null
+                }
+                val alreadyCompletedToday = !isTestAlarm && todayLog != null && (
+                    todayLog.loggedIntensity >= habit.targetIntensity ||
+                        todayLog.status == DailyLogStatus.COMPLETED.name ||
+                        todayLog.status == DailyLogStatus.FROZEN.name
+                    )
+
                 val canNotify = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     ContextCompat.checkSelfPermission(
                         context,
@@ -54,7 +67,7 @@ class HabitReminderReceiver : BroadcastReceiver() {
                     NotificationManagerCompat.from(context).areNotificationsEnabled()
                 }
 
-                if (canNotify) {
+                if (canNotify && !alreadyCompletedToday) {
                     HabitReminderScheduler.ensureChannel(context)
                     val openIntent = Intent(context, MainActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
