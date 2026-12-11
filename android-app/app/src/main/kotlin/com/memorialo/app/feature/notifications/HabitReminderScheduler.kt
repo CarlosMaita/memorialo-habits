@@ -12,6 +12,7 @@ import android.media.RingtoneManager
 import android.os.Build
 import com.memorialo.app.MainActivity
 import com.memorialo.app.R
+import com.memorialo.app.core.i18n.AndroidLocaleApplier
 import com.memorialo.app.domain.FrequencyType
 import com.memorialo.app.domain.Habit
 import java.time.ZonedDateTime
@@ -34,9 +35,10 @@ object HabitReminderScheduler {
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build()
+                val localizedCtx = AndroidLocaleApplier.createLocalizedContext(context)
                 val channel = NotificationChannel(
                     REMINDER_CHANNEL_ID,
-                    context.getString(R.string.reminder_channel_name),
+                    localizedCtx.getString(R.string.reminder_channel_name),
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
                     enableVibration(true)

@@ -16,6 +16,7 @@ import com.memorialo.app.MainActivity
 import com.memorialo.app.R
 import com.memorialo.app.core.database.MemorialoDatabase
 import com.memorialo.app.core.database.toDomain
+import com.memorialo.app.core.i18n.AndroidLocaleApplier
 import com.memorialo.app.domain.DailyLogStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -68,7 +69,9 @@ class HabitReminderReceiver : BroadcastReceiver() {
                 }
 
                 if (canNotify && !alreadyCompletedToday) {
-                    HabitReminderScheduler.ensureChannel(context)
+                    val dbLocale = db.appStateDao().getState()?.preferredLocale
+                    val localizedCtx = AndroidLocaleApplier.createLocalizedContext(context, dbLocale)
+                    HabitReminderScheduler.ensureChannel(localizedCtx)
                     val openIntent = Intent(context, MainActivity::class.java).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                         putExtra(MainActivity.EXTRA_OPEN_HABIT_ID, habit.id)
@@ -82,7 +85,7 @@ class HabitReminderReceiver : BroadcastReceiver() {
 
                     val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                         ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                    val bodyText = context.getString(R.string.reminder_notification_body, habit.desire)
+                    val bodyText = localizedCtx.getString(R.string.reminder_notification_body, habit.desire)
                     val notification = NotificationCompat.Builder(
                         context,
                         HabitReminderScheduler.REMINDER_CHANNEL_ID,

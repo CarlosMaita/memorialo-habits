@@ -20,6 +20,7 @@ import com.memorialo.app.MainActivity
 import com.memorialo.app.R
 import com.memorialo.app.core.database.MemorialoDatabase
 import com.memorialo.app.core.database.toDomain
+import com.memorialo.app.core.i18n.AndroidLocaleApplier
 import com.memorialo.app.domain.HabitRecoveryEngine
 import com.memorialo.app.domain.RecoveryStage
 import java.time.LocalDate
@@ -57,12 +58,13 @@ object HabitRecoveryScheduler {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = context.getSystemService(NotificationManager::class.java) ?: return
             if (nm.getNotificationChannel(CHANNEL_ID) != null) return
+            val localizedCtx = AndroidLocaleApplier.createLocalizedContext(context)
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                context.getString(R.string.recovery_channel_name),
+                localizedCtx.getString(R.string.recovery_channel_name),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = context.getString(R.string.recovery_channel_desc)
+                description = localizedCtx.getString(R.string.recovery_channel_desc)
                 enableVibration(true)
             }
             nm.createNotificationChannel(channel)
@@ -159,25 +161,27 @@ class HabitRecoveryWorker(
             sentDedupeKeys = sentKeys,
         ) ?: return Result.success()
 
-        HabitRecoveryScheduler.ensureChannel(applicationContext)
+        val dbLocale = db.appStateDao().getState()?.preferredLocale
+        val localizedCtx = AndroidLocaleApplier.createLocalizedContext(applicationContext, dbLocale)
+        HabitRecoveryScheduler.ensureChannel(localizedCtx)
 
         val habit = candidate.habit
         val (title, body) = when (candidate.stage) {
             RecoveryStage.PREVENTIVE_EVENING -> Pair(
-                applicationContext.getString(R.string.recovery_preventive_title, candidate.previousStreak),
-                applicationContext.getString(R.string.recovery_preventive_body, habit.title, habit.desire),
+                localizedCtx.getString(R.string.recovery_preventive_title, candidate.previousStreak),
+                localizedCtx.getString(R.string.recovery_preventive_body, habit.title, habit.desire),
             )
             RecoveryStage.DAY_1_RESCUE -> Pair(
-                applicationContext.getString(R.string.recovery_day1_title, habit.title),
-                applicationContext.getString(R.string.recovery_day1_body, habit.desire),
+                localizedCtx.getString(R.string.recovery_day1_title, habit.title),
+                localizedCtx.getString(R.string.recovery_day1_body, habit.desire),
             )
             RecoveryStage.DAY_3_TINY_STEP -> Pair(
-                applicationContext.getString(R.string.recovery_day3_title, habit.title),
-                applicationContext.getString(R.string.recovery_day3_body, habit.desire),
+                localizedCtx.getString(R.string.recovery_day3_title, habit.title),
+                localizedCtx.getString(R.string.recovery_day3_body, habit.desire),
             )
             RecoveryStage.DAY_7_IDENTITY -> Pair(
-                applicationContext.getString(R.string.recovery_day7_title),
-                applicationContext.getString(R.string.recovery_day7_body, habit.desire, habit.title),
+                localizedCtx.getString(R.string.recovery_day7_title),
+                localizedCtx.getString(R.string.recovery_day7_body, habit.desire, habit.title),
             )
         }
 
@@ -204,7 +208,7 @@ class HabitRecoveryWorker(
             .setContentIntent(resumePending)
             .addAction(
                 0,
-                applicationContext.getString(R.string.recovery_action_resume),
+                localizedCtx.getString(R.string.recovery_action_resume),
                 resumePending,
             )
 
@@ -222,7 +226,7 @@ class HabitRecoveryWorker(
             )
             builder.addAction(
                 0,
-                applicationContext.getString(R.string.recovery_action_freeze_yesterday),
+                localizedCtx.getString(R.string.recovery_action_freeze_yesterday),
                 freezePending,
             )
         }

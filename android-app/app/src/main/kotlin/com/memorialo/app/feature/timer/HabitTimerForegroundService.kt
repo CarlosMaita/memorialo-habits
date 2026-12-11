@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import com.memorialo.app.MainActivity
 import com.memorialo.app.MemorialoApp
 import com.memorialo.app.R
+import com.memorialo.app.core.i18n.AndroidLocaleApplier
 import com.memorialo.app.domain.ActiveTimerStatus
 import com.memorialo.app.domain.TimerEngine
 import com.memorialo.app.feature.notifications.NotificationBrandHelper
@@ -210,15 +211,16 @@ class HabitTimerForegroundService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
+        val localizedCtx = AndroidLocaleApplier.createLocalizedContext(this)
         val title = if (isPaused) {
-            getString(R.string.timer_paused_title, activeHabitTitle)
+            localizedCtx.getString(R.string.timer_paused_title, activeHabitTitle)
         } else {
-            getString(R.string.timer_running_title, activeHabitTitle)
+            localizedCtx.getString(R.string.timer_running_title, activeHabitTitle)
         }
 
         val formattedTime = TimerEngine.formatDurationHms(elapsedSeconds)
         val contentText = if (activeTargetSeconds > 0 && elapsedSeconds >= activeTargetSeconds) {
-            "$formattedTime · ${getString(R.string.goal_completed_badge)}"
+            "$formattedTime · ${localizedCtx.getString(R.string.goal_completed_badge)}"
         } else {
             formattedTime
         }
@@ -234,19 +236,20 @@ class HabitTimerForegroundService : Service() {
             .setContentIntent(openIntent)
             .addAction(
                 0,
-                getString(if (isPaused) R.string.timer_resume else R.string.timer_pause),
+                localizedCtx.getString(if (isPaused) R.string.timer_resume else R.string.timer_pause),
                 toggleIntent,
             )
-            .addAction(0, getString(R.string.timer_finish_save), saveIntent)
+            .addAction(0, localizedCtx.getString(R.string.timer_finish_save), saveIntent)
             .build()
     }
 
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = getSystemService(NotificationManager::class.java)
+            val localizedCtx = AndroidLocaleApplier.createLocalizedContext(this)
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                getString(R.string.timer_channel_name),
+                localizedCtx.getString(R.string.timer_channel_name),
                 NotificationManager.IMPORTANCE_LOW,
             )
             nm.createNotificationChannel(channel)
