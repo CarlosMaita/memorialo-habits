@@ -57,4 +57,23 @@ class TimerEngineTest {
         assertEquals(VictorySoundPlayer.SAMPLE_RATE_HZ * 3, pcm.size)
         assertTrue(pcm.any { it.toInt() != 0 })
     }
+
+    @Test
+    fun `split session triggers victory at remaining time instead of full daily target`() {
+        val dailyTarget = 600 // 10 minutes
+        val alreadyLogged = 240 // 4 minutes saved in first session
+        val remaining = TimerEngine.computeRemainingTargetSeconds(dailyTarget, alreadyLogged)
+        assertEquals(360, remaining) // 6 minutes remaining
+
+        // Must NOT trigger at 5m59s (359s), MUST trigger at exactly 6m00s (360s)
+        assertFalse(TimerEngine.shouldTriggerGoalVictory(359, remaining, alreadyTriggered = false))
+        assertTrue(TimerEngine.shouldTriggerGoalVictory(360, remaining, alreadyTriggered = false))
+        assertFalse(TimerEngine.shouldTriggerGoalVictory(361, remaining, alreadyTriggered = true))
+
+        // If full daily target was already completed earlier today (600/600), remaining is 0 -> no spam trigger
+        val alreadyDoneRemaining = TimerEngine.computeRemainingTargetSeconds(dailyTarget, 600)
+        assertEquals(0, alreadyDoneRemaining)
+        assertFalse(TimerEngine.shouldTriggerGoalVictory(0, alreadyDoneRemaining, alreadyTriggered = false))
+        assertFalse(TimerEngine.shouldTriggerGoalVictory(10, alreadyDoneRemaining, alreadyTriggered = false))
+    }
 }

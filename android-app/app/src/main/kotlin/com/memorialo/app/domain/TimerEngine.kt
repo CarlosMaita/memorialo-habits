@@ -26,6 +26,19 @@ object TimerEngine {
         return max(0, snapshot.accumulatedSecondsBeforePause + additionalSeconds)
     }
 
+    /**
+     * Computes how many seconds remain in the current session to reach today's daily target,
+     * accounting for any time already logged today (from earlier timer sessions or manual entry).
+     * Returns 0 if today's goal was already completed prior to this session.
+     */
+    fun computeRemainingTargetSeconds(
+        dailyTargetSeconds: Int,
+        alreadyLoggedTodaySeconds: Int,
+    ): Int {
+        if (dailyTargetSeconds <= 0) return 0
+        return max(0, dailyTargetSeconds - max(0, alreadyLoggedTodaySeconds))
+    }
+
     fun shouldTriggerGoalVictory(
         elapsedSeconds: Int,
         targetSeconds: Int,

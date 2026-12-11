@@ -55,12 +55,22 @@ class HabitTimerForegroundService : Service() {
                 activeHabitTitle = intent.getStringExtra(EXTRA_HABIT_TITLE) ?: getString(R.string.app_name)
                 scope.launch {
                     val habit = app.container.database.habitDao().getById(habitId)
-                    activeTargetSeconds = habit?.targetIntensity?.coerceAtLeast(0) ?: 0
+                    val dailyTarget = habit?.targetIntensity?.coerceAtLeast(0) ?: 0
+                    val todayIso = timeProvider.todayLocalDate().toString()
+                    val alreadyLoggedToday = app.container.database.dailyLogDao()
+                        .getLog(habitId, todayIso)?.loggedIntensity?.coerceAtLeast(0) ?: 0
+                    activeTargetSeconds = TimerEngine.computeRemainingTargetSeconds(
+                        dailyTargetSeconds = dailyTarget,
+                        alreadyLoggedTodaySeconds = alreadyLoggedToday,
+                    )
                     val priorSnap = app.container.database.timerDao().getActiveTimer(habitId)
                     val initialElapsed = priorSnap?.accumulatedSecondsBeforePause ?: 0
-                    if (isDifferentHabit || priorSnap == null || initialElapsed < activeTargetSeconds) {
+                    if (activeTargetSeconds <= 0) {
+                        // Daily goal was already met before this session started
+                        goalVictoryPlayed = true
+                    } else if (isDifferentHabit || priorSnap == null || initialElapsed < activeTargetSeconds) {
                         goalVictoryPlayed = false
-                    } else if (activeTargetSeconds > 0 && initialElapsed >= activeTargetSeconds) {
+                    } else if (initialElapsed >= activeTargetSeconds) {
                         goalVictoryPlayed = true
                     }
                     repo.startOrResumeTimer(habitId)
@@ -100,7 +110,14 @@ class HabitTimerForegroundService : Service() {
                         val habitEntity = app.container.database.habitDao().getById(existing.habitId)
                         activeHabitId = existing.habitId
                         activeHabitTitle = habitEntity?.title ?: getString(R.string.app_name)
-                        activeTargetSeconds = habitEntity?.targetIntensity?.coerceAtLeast(0) ?: 0
+                        val dailyTarget = habitEntity?.targetIntensity?.coerceAtLeast(0) ?: 0
+                        val todayIso = timeProvider.todayLocalDate().toString()
+                        val alreadyLoggedToday = app.container.database.dailyLogDao()
+                            .getLog(existing.habitId, todayIso)?.loggedIntensity?.coerceAtLeast(0) ?: 0
+                        activeTargetSeconds = TimerEngine.computeRemainingTargetSeconds(
+                            dailyTargetSeconds = dailyTarget,
+                            alreadyLoggedTodaySeconds = alreadyLoggedToday,
+                        )
                         val secs = TimerEngine.computeCurrentElapsedSeconds(
                             com.memorialo.app.domain.ActiveTimerSnapshot(
                                 habitId = existing.habitId,
@@ -113,7 +130,7 @@ class HabitTimerForegroundService : Service() {
                             timeProvider.elapsedRealtimeMs(),
                             timeProvider.nowEpochMs(),
                         )
-                        goalVictoryPlayed = activeTargetSeconds > 0 && secs >= activeTargetSeconds
+                        goalVictoryPlayed = activeTargetSeconds <= 0 || secs >= activeTargetSeconds
                         startForeground(
                             NOTIFICATION_ID,
                             buildNotification(secs, isPaused = existing.state == ActiveTimerStatus.PAUSED.name),

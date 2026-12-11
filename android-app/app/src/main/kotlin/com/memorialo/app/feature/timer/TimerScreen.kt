@@ -72,6 +72,7 @@ fun TimerScreen(
     val scope = rememberCoroutineScope()
     val today = remember { container.timeProvider.todayLocalDate() }
     val habit by container.repository.observeHabit(habitId).collectAsStateWithLifecycle(initialValue = null)
+    val habitLogs by container.repository.observeLogsForHabit(habitId).collectAsStateWithLifecycle(initialValue = emptyList())
     val timerSnap by container.repository.observeActiveTimer().collectAsStateWithLifecycle(initialValue = null)
     var displaySeconds by remember { mutableIntStateOf(0) }
 
@@ -97,10 +98,13 @@ fun TimerScreen(
     }
 
     val currentHabit = habit
-    val targetSec = currentHabit?.targetIntensity?.coerceAtLeast(1) ?: 3600
-    val goalReached = currentHabit != null && displaySeconds >= targetSec
-    val overtimeSeconds = (displaySeconds - targetSec).coerceAtLeast(0)
-    val targetProgress = (displaySeconds.toFloat() / targetSec.toFloat()).coerceIn(0f, 1f)
+    val dailyTargetSec = currentHabit?.targetIntensity?.coerceAtLeast(1) ?: 3600
+    val alreadyLoggedTodaySec = habitLogs.firstOrNull { it.logDate == today }?.loggedIntensity?.coerceAtLeast(0) ?: 0
+    val remainingTargetSec = TimerEngine.computeRemainingTargetSeconds(dailyTargetSec, alreadyLoggedTodaySec)
+    val totalWithSessionSec = alreadyLoggedTodaySec + displaySeconds
+    val goalReached = currentHabit != null && totalWithSessionSec >= dailyTargetSec
+    val overtimeSeconds = (totalWithSessionSec - dailyTargetSec).coerceAtLeast(0)
+    val targetProgress = (totalWithSessionSec.toFloat() / dailyTargetSec.toFloat()).coerceIn(0f, 1f)
     val progress by animateFloatAsState(
         targetValue = targetProgress,
         animationSpec = tween(durationMillis = 300),
@@ -169,6 +173,15 @@ fun TimerScreen(
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = androidx.compose.ui.graphics.Color(0xFFEAB308),
+                        )
+                    } else if (alreadyLoggedTodaySec > 0) {
+                        Spacer(Modifier.height(4.dp))
+                        val leftNow = (remainingTargetSec - displaySeconds).coerceAtLeast(0)
+                        Text(
+                            text = "-${TimerEngine.formatDurationHms(leftNow)}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
